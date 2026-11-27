@@ -24,9 +24,9 @@ replace them (`builtInKotlin`); and get `flutter_inappwebview_android` off
 ## The analyzer's strict modes are off
 
 `strict-casts`, `strict-inference` and `strict-raw-types` (under
-`analyzer: language:`) are not enabled. Together they report about 250
-diagnostics, mostly implicit `dynamic` casts and inferences that silently fell
-back to `dynamic`, so a type error there only shows at runtime.
+`analyzer: language:`) are not enabled. Together they report 140 diagnostics,
+mostly implicit `dynamic` casts and inferences that silently fell back to
+`dynamic`, so a type error there only shows at runtime.
 
 **To pay it off**, enable them one at a time and add the explicit types or
 casts they ask for.

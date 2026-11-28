@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive_io.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_archive/flutter_archive.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqlite3/sqlite3.dart' show Database;
 
@@ -37,11 +38,21 @@ class MigakuFormat extends DictionaryFormat {
   static final MigakuFormat _instance = MigakuFormat._privateConstructor();
 }
 
-/// Top-level function for use in compute. See [DictionaryFormat] for details.
-Future<void> prepareDirectoryMigakuFormat(PrepareDirectoryParams params) async {
-  await ZipFile.extractToDirectory(
-    zipFile: params.file,
-    destinationDir: params.resourceDirectory,
+/// Extracts the archive in an isolate of its own, through `compute`: call it
+/// from the main isolate, not from inside `compute`. See [DictionaryFormat]
+/// for details.
+Future<void> prepareDirectoryMigakuFormat(PrepareDirectoryParams params) =>
+    compute(extractMigakuArchive, params);
+
+/// Top-level function for use in compute. Extracts every file of the archive
+/// into the resource directory. A damaged entry fails the extraction, and an
+/// entry leading outside the directory is not written.
+void extractMigakuArchive(PrepareDirectoryParams params) {
+  readZipArchive(
+    params.file.path,
+    (archive) => extractArchiveToDiskSync(
+        archive, params.resourceDirectory.path,
+        throwOnError: true),
   );
 }
 

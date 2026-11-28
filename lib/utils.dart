@@ -11,6 +11,7 @@ export 'src/utils/components/jidoujisho_tag.dart';
 export 'src/utils/components/jidoujisho_placeholder_message.dart';
 export 'src/utils/components/jidoujisho_text_selection_controls.dart';
 export 'src/utils/components/jidoujisho_search_history.dart';
+export 'src/utils/components/jidoujisho_search_bar.dart';
 export 'src/utils/components/jidoujisho_popup_position.dart';
 export 'src/utils/components/jidoujisho_selectable_text.dart';
 export 'src/utils/components/jidoujisho_list_tile.dart';

@@ -93,6 +93,17 @@ void main() {
     expect(controller.query, 'ab');
   });
 
+  testWidgets('focusing a closed bar without a tap opens it', (tester) async {
+    final controller = JidoujishoSearchBarController();
+    await pumpBar(tester, controller);
+
+    await tester.longPress(find.byType(TextField));
+    await tester.pump();
+
+    expect(controller.isOpen, isTrue);
+    expect(find.text('body'), findsOneWidget);
+  });
+
   testWidgets('leading and trailing are built for the open state',
       (tester) async {
     final controller = JidoujishoSearchBarController();

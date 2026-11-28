@@ -8,7 +8,17 @@ import 'package:yuuna/utils.dart';
 class JidoujishoSearchBarController extends ChangeNotifier {
   /// Create a controller, closed unless [isOpen] says otherwise. A controller
   /// created open does not take the focus.
-  JidoujishoSearchBarController({this._isOpen = false});
+  JidoujishoSearchBarController({this._isOpen = false}) {
+    focusNode.addListener(_openOnFocus);
+  }
+
+  /// A closed bar still holds a live field, which a long-press, a stylus or
+  /// the keyboard can focus without a tap: whatever focuses it opens it.
+  void _openOnFocus() {
+    if (focusNode.hasFocus) {
+      open();
+    }
+  }
 
   /// The text of the search field.
   final TextEditingController textController = TextEditingController();

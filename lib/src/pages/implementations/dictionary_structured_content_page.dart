@@ -3,9 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_html/flutter_html.dart';
-import 'package:flutter_html_table/flutter_html_table.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:path/path.dart' as path;
 import 'package:yuuna/dictionary.dart';
@@ -28,6 +27,7 @@ final dictionaryEntryHtmlProvider =
 
           final document = dom.Document.html('');
           document.body?.append(node);
+          normaliseDictionaryLinks(document.body!);
           final html = document.body?.innerHtml ?? '';
 
           return html;
@@ -38,6 +38,22 @@ final dictionaryEntryHtmlProvider =
       .toList()
       .join('<br>');
 });
+
+/// Points every link under [root] at the term tapping it searches: the
+/// `query` of an internal `?query=…` link, as Yomitan does, else the link's
+/// text. The renderer only passes the URL of a tapped link, and only
+/// underlines a link that has one.
+void normaliseDictionaryLinks(dom.Element root) {
+  for (final link in root.querySelectorAll('a')) {
+    final href = link.attributes['href'] ?? '';
+    final query = href.startsWith('?')
+        ? Uri.tryParse(href)?.queryParameters['query']
+        : null;
+
+    link.attributes['href'] =
+        Uri(queryParameters: {'query': query ?? link.text}).toString();
+  }
+}
 
 /// Get the [Directory] used as a resource directory for a certain [Dictionary].
 final dictionaryResourceDirectoryProvider =
@@ -70,68 +86,71 @@ class DictionaryHtmlWidget extends ConsumerWidget {
         Theme.of(context).colorScheme.error;
     final dictionaryFontSize =
         ref.read(appProvider).preferences.get(Preferences.dictionaryFontSize);
-    final fontSize = FontSize(dictionaryFontSize);
-    const tableWidth = 0.3;
-    final tableBorder = Border.all(color: textColor, width: tableWidth);
-    final tableStyle = Style(
-      border: tableBorder,
-    );
 
-    return Html(
-      data: ref.watch(dictionaryEntryHtmlProvider(entry)),
-      shrinkWrap: true,
-      onAnchorTap: (url, attributes, element) {
-        onSearch.call(attributes['query'] ?? element?.text ?? 'f');
+    return HtmlWidget(
+      ref.watch(dictionaryEntryHtmlProvider(entry)),
+      textStyle: TextStyle(fontSize: dictionaryFontSize, color: textColor),
+      onTapUrl: (url) {
+        onSearch.call(Uri.parse(url).queryParameters['query'] ?? '');
+        return true;
       },
-      style: dictionaryHtmlStyle(
-        textColor: textColor,
+      customStylesBuilder: dictionaryCustomStyles(
         linkColor: linkColor,
-        fontSize: fontSize,
-        tableStyle: tableStyle,
+        borderColor: textColor,
       ),
-      extensions: [
-        const TableHtmlExtension(),
-        ImageExtension.inline(
-          networkSchemas: {'jidoujisho'},
-          builder: (extensionContext) => WidgetSpan(
-            child: JidoujishoDictionaryImage(
-              entry: entry,
-              extensionContext: extensionContext,
-            ),
+      customWidgetBuilder: (element) {
+        final src = element.attributes['src'] ?? '';
+        if (element.localName != 'img' || !src.startsWith('jidoujisho://')) {
+          return null;
+        }
+
+        return InlineCustomWidget(
+          child: JidoujishoDictionaryImage(
+            entry: entry,
+            attributes: element.attributes,
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 }
 
-/// The style of a definition's HTML. Links are underlined here because in the
-/// e-ink theme nothing else tells them from the text, and `flutter_html` only
-/// underlines a link that has an `href`.
-Map<String, Style> dictionaryHtmlStyle({
-  required Color textColor,
+/// The style of a definition's HTML, on top of the text style. Links are
+/// underlined here because in the e-ink theme nothing else tells them from
+/// the text.
+CustomStylesBuilder dictionaryCustomStyles({
   required Color linkColor,
-  required FontSize fontSize,
-  required Style tableStyle,
+  required Color borderColor,
 }) {
-  return {
-    '*': Style(
-      fontSize: fontSize,
-      color: textColor,
-    ),
-    'td': tableStyle,
-    'th': tableStyle,
-    'ul': Style(
-      padding: HtmlPaddings.zero,
-    ),
-    'li': Style(
-      padding: HtmlPaddings.zero,
-    ),
-    'a': Style(
-      color: linkColor,
-      textDecoration: TextDecoration.underline,
-    ),
+  final link = {
+    'color': _cssColour(linkColor),
+    'text-decoration': 'underline',
   };
+  final cell = {'border': '0.3px solid ${_cssColour(borderColor)}'};
+  const list = {'padding': '0'};
+
+  return (element) {
+    switch (element.localName) {
+      case 'a':
+        return link;
+      case 'td':
+      case 'th':
+        return cell;
+      case 'ul':
+      case 'li':
+        return list;
+    }
+
+    return null;
+  };
+}
+
+String _cssColour(Color colour) {
+  final argb = colour.toARGB32();
+  final alpha = (argb >> 24 & 0xff) / 0xff;
+
+  return 'rgba(${argb >> 16 & 0xff}, ${argb >> 8 & 0xff}, ${argb & 0xff}, '
+      '$alpha)';
 }
 
 /// Handles image rendering of images in a dictionary definition.
@@ -139,25 +158,24 @@ class JidoujishoDictionaryImage extends ConsumerWidget {
   /// Initialise this widget.
   const JidoujishoDictionaryImage({
     required this.entry,
-    required this.extensionContext,
+    required this.attributes,
     super.key,
   });
 
   /// Dictionary entry to be rendered.
   final DictionaryEntry entry;
 
-  /// Provides attributes for building the image.
-  final ExtensionContext extensionContext;
+  /// Attributes of the image's element.
+  final Map<Object, String> attributes;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final src = (extensionContext.attributes['src'] ?? '')
-        .replaceFirst('jidoujisho://', '');
+    final src = (attributes['src'] ?? '').replaceFirst('jidoujisho://', '');
 
-    final width = double.tryParse((extensionContext.attributes['width'] ?? '')
-        .replaceAll(RegExp(r'\D'), ''));
-    final height = double.tryParse((extensionContext.attributes['height'] ?? '')
-        .replaceAll(RegExp(r'\D'), ''));
+    final width = double.tryParse(
+        (attributes['width'] ?? '').replaceAll(RegExp(r'\D'), ''));
+    final height = double.tryParse(
+        (attributes['height'] ?? '').replaceAll(RegExp(r'\D'), ''));
 
     final directory = ref
         .read(dictionaryResourceDirectoryProvider(entry.dictionary.id));

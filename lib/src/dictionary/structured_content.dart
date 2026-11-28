@@ -1,5 +1,5 @@
 import 'package:dart_mappable/dart_mappable.dart';
-import 'package:flutter_html/flutter_html.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:html/dom.dart' as dom;
 
 part 'structured_content.mapper.dart';
@@ -479,9 +479,30 @@ class StructuredContentStyle with StructuredContentStyleMappable {
     this.listStyleType = 'disc',
   });
 
-  /// Valid list types.
-  static List<String> validListStyleTypes =
-      ListStyleType.values.map((e) => e.counterStyle).toList();
+  /// Gives the marker text of list styles that count their items.
+  static final WidgetFactory _markerFactory = WidgetFactory();
+
+  /// Whether the definition renderer draws lists of [type].
+  static bool isValidListStyleType(String type) {
+    return const ['disc', 'circle', 'square', 'none'].contains(type) ||
+        _markerFactory.getListMarkerText(type, 1).isNotEmpty;
+  }
+
+  /// The marker of the item at [index], counted from 1, in a list of
+  /// [listStyleType], as written in plain text: empty for `none`, and a
+  /// square for `disc` and for types the renderer does not draw. Like the
+  /// counted markers' own suffix (`1.`, `ア、`), the bullets end with a space.
+  static String listMarkerText(String listStyleType, int index) {
+    switch (listStyleType) {
+      case 'none':
+        return '';
+      case 'circle':
+        return '◦ ';
+    }
+
+    final marker = _markerFactory.getListMarkerText(listStyleType, index);
+    return marker.isEmpty ? '▪ ' : marker;
+  }
 
   /// Equivalent to 'font-style'.
   final String fontStyle;
@@ -531,7 +552,7 @@ class StructuredContentStyle with StructuredContentStyleMappable {
       'margin-right': marginRight.toString(),
       'margin-bottom': marginBottom.toString(),
       'list-style-type': listStyleType == 'disc' ||
-              (!validListStyleTypes.contains(listStyleType))
+              !isValidListStyleType(listStyleType)
           ? 'square'
           : listStyleType
     };

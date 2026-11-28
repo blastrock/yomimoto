@@ -2,12 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:async_zip/async_zip.dart';
-import 'package:beautiful_soup_dart/beautiful_soup.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:html/dom.dart' as dom;
-import 'package:list_counter/list_counter.dart';
+import 'package:html/parser.dart' as html_parser;
 import 'package:path/path.dart' as path;
 import 'package:sqlite3/sqlite3.dart' show Database;
 import 'package:yuuna/database.dart';
@@ -61,24 +60,60 @@ class YomichanFormat extends DictionaryFormat {
 
     final document = dom.Document.html('');
     document.body?.append(node);
-    for (final e in document.querySelectorAll('li')) {
-      final css = e.bs4.findParent('ul')?.attributes['style'] ?? '';
-      final text = e.text;
-      final name = css
-              .split(';')
-              .firstWhere((e) => e.contains('list-style-type'))
-              .split(':')
-              .lastOrNull ??
-          'square';
-
-      final counterStyle = CounterStyleRegistry.lookup(name);
-      final counter = counterStyle.generateMarkerContent(0);
-      e.text = '$counter $text';
+    for (final item in document.querySelectorAll('li')) {
+      final marker = StructuredContentStyle.listMarkerText(
+          _listStyleTypeOf(item), _positionInList(item));
+      final text = item.text;
+      item.text = marker.isEmpty ? text : '$marker $text';
     }
-    document.querySelectorAll('table').map((e) => e.remove());
     final html = document.body?.innerHtml ?? '';
 
-    return BeautifulSoup(html).getText(separator: '\n');
+    // Parsed again so that text is placed as an HTML parser places it, inside
+    // tables included.
+    return _textNodes(html_parser.parse(html))
+        .map((textNode) => textNode.data)
+        .where((text) => text.isNotEmpty)
+        .join('\n');
+  }
+
+  /// The `list-style-type` of the nearest list around [item], `square` when
+  /// it has none.
+  static String _listStyleTypeOf(dom.Element item) {
+    dom.Element? list = item.parent;
+    while (list != null && list.localName != 'ul' && list.localName != 'ol') {
+      list = list.parent;
+    }
+
+    final declarations = (list?.attributes['style'] ?? '').split(';');
+    for (final declaration in declarations) {
+      final parts = declaration.split(':');
+      if (parts.length == 2 && parts.first.trim() == 'list-style-type') {
+        return parts.last.trim();
+      }
+    }
+
+    return 'square';
+  }
+
+  /// The position of [item] among the items of its list, counted from 1.
+  static int _positionInList(dom.Element item) {
+    final siblings = item.parent?.children ?? [item];
+    return siblings
+            .where((sibling) => sibling.localName == 'li')
+            .toList()
+            .indexOf(item) +
+        1;
+  }
+
+  /// The text nodes under [node], in document order.
+  static Iterable<dom.Text> _textNodes(dom.Node node) sync* {
+    for (final child in node.nodes) {
+      if (child is dom.Text) {
+        yield child;
+      } else {
+        yield* _textNodes(child);
+      }
+    }
   }
 }
 

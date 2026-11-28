@@ -124,5 +124,45 @@ void main() {
         '▪  ab',
       );
     });
+
+    test('numbers the items of a decimal list by position', () {
+      expect(
+          cardText(list('ul', {'listStyleType': 'decimal'}, ['a', 'b', 'c'])),
+          '1. a\n2. b\n3. c');
+    });
+
+    test('numbers the items of a katakana list by position', () {
+      expect(cardText(list('ul', {'listStyleType': 'katakana'}, ['a', 'b'])),
+          'ア、 a\nイ、 b');
+    });
+
+    test('leaves the items of a list styled none unmarked', () {
+      expect(cardText(list('ul', {'listStyleType': 'none'}, ['a', 'b'])),
+          'a\nb');
+    });
+
+    test('marks a list without a style as square', () {
+      expect(cardText(list('ul', null, ['a'])), '▪  a');
+    });
+
+    test('marks an ordered list as square', () {
+      expect(cardText(list('ol', null, ['a'])), '▪  a');
+    });
+  });
+
+  group('StructuredContentStyle.toInlineStyle', () {
+    test('keeps a list style type the renderer draws', () {
+      expect(
+          const StructuredContentStyle(listStyleType: 'katakana')
+              .toInlineStyle(),
+          contains('list-style-type:katakana;'));
+    });
+
+    test('turns an unknown list style type into square', () {
+      expect(
+          const StructuredContentStyle(listStyleType: 'bogus')
+              .toInlineStyle(),
+          contains('list-style-type:square;'));
+    });
   });
 }

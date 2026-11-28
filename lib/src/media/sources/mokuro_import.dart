@@ -94,15 +94,13 @@ class MokuroImportException implements Exception {
 /// images the OCR names are copied. Throws a [MokuroImportException] when
 /// the volume cannot be imported, leaving nothing behind.
 MokuroImportResult importMokuroVolume(MokuroImportParams params) {
-  if (!_isZip(params.archivePath)) {
-    throw MokuroImportException(MokuroImportError.notAnArchive);
-  }
-
   InputFileStream input = InputFileStream(params.archivePath);
   try {
     Archive archive;
     try {
-      archive = ZipDecoder().decodeStream(input);
+      // Strict: by default, the decoder reads a file that is not a zip, or
+      // a zip cut short, as an empty archive instead of failing.
+      archive = ZipDecoder().decodeStream(input, throwOnError: true);
     } catch (error) {
       throw MokuroImportException(
           MokuroImportError.notAnArchive, error.toString());
@@ -187,21 +185,6 @@ MokuroImportResult importMokuroVolume(MokuroImportParams params) {
 /// OCR file and a second top-level folder.
 bool _isMacMetadata(String entry) =>
     entry.startsWith('__MACOSX/') || p.posix.basename(entry).startsWith('._');
-
-/// Whether the file at [path] starts like a zip archive: the decoder reads
-/// anything else as an empty archive instead of failing.
-bool _isZip(String path) {
-  RandomAccessFile file = File(path).openSync();
-  try {
-    List<int> magic = file.readSync(4);
-    return magic.length == 4 &&
-        magic[0] == 0x50 &&
-        magic[1] == 0x4b &&
-        ((magic[2] == 3 && magic[3] == 4) || (magic[2] == 5 && magic[3] == 6));
-  } finally {
-    file.closeSync();
-  }
-}
 
 /// The text of the volume's OCR: the file at [ocrPath], else the only
 /// `.mokuro` among [files].

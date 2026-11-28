@@ -180,6 +180,19 @@ void main() {
       expect(volumes.listSync(), isEmpty);
     });
 
+    test('refuses a truncated archive', () {
+      String path = archive('v.cbz', {'001.jpg': 'x', '002.jpg': 'y'});
+      String ocrPath = ocrFile('v.mokuro', ocr(['001.jpg', '002.jpg']));
+      // Cut off the end of central directory record, as an interrupted
+      // download or copy would.
+      Uint8List bytes = File(path).readAsBytesSync();
+      File(path).writeAsBytesSync(bytes.sublist(0, bytes.length - 22));
+
+      expect(() => import(path, ocrPath: ocrPath),
+          failsWith(MokuroImportError.notAnArchive));
+      expect(volumes.listSync(), isEmpty);
+    });
+
     test('refuses OCR that is not a volume', () {
       String path = archive('v.cbz', {'001.jpg': 'x'});
       String ocrPath = ocrFile('v.mokuro', '{"title": ');

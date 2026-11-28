@@ -57,14 +57,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.1"
-  async_zip:
-    dependency: "direct main"
-    description:
-      name: async_zip
-      sha256: "268e763eebbd7353dd91c73374b6e9aaf6f50d61ffd244623d0961785051589c"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.1.0"
   audio_session:
     dependency: "direct main"
     description:
@@ -494,14 +486,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_archive:
-    dependency: "direct main"
-    description:
-      name: flutter_archive
-      sha256: "7c3d8183105a8c3cd7585ccb64fc65400aa56ff65f428bbe1d5734d25b948056"
-      url: "https://pub.dev"
-    source: hosted
-    version: "6.3.2"
   flutter_cache_manager:
     dependency: "direct main"
     description:

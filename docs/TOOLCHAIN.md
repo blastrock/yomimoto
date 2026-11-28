@@ -45,13 +45,12 @@ all three**:
   plugin still uses the legacy variant API, as does
   `android/app/build.gradle`'s `applicationVariants.all`, which renames the
   APKs and sets their per-ABI version codes.
-- **`android.builtInKotlin=false`**, as in Flutter's template: two plugins
-  still apply the Kotlin Gradle Plugin themselves (`flutter_archive`,
-  `flutter_image_compress_common`),
-  which AGP 9's built-in Kotlin rejects. Flutter prints a warning naming
-  them on every build, and says a future release will refuse them. With
-  the flag off, Flutter applies KGP to the plugins that have moved to
-  built-in Kotlin.
+- **`android.builtInKotlin=false`**, as in Flutter's template: one plugin
+  still applies the Kotlin Gradle Plugin itself
+  (`flutter_image_compress_common`), which AGP 9's built-in Kotlin rejects.
+  Flutter prints a warning naming it on every build, and says a future
+  release will refuse such plugins. With the flag off, Flutter applies KGP
+  to the plugins that have moved to built-in Kotlin.
 - **`android.r8.proguardAndroidTxt.disallowed=false`**:
   `flutter_inappwebview_android` 1.1.3 calls
   `getDefaultProguardFile('proguard-android.txt')`, which AGP 9 rejects while

@@ -7,10 +7,10 @@ environment:
   flutter: ^3.47.0
 
 dependencies:
-  # Pure Dart zip reading for manga import: async_zip needs its native
-  # library, which unit tests on the host cannot load.
+  # Reads every zip the app imports: manga volumes, Yomichan and Migaku
+  # dictionaries. Pure Dart, so the imports run in host tests; it inflates
+  # through dart:io's zlib, faster on device than async_zip's native code.
   archive: ^4.0.9
-  async_zip: ^0.1.0
   audio_session: ^0.2.4
   cached_network_image: ^3.2.3
   cancelable_compute: ^2.1.1
@@ -25,7 +25,6 @@ dependencies:
   float_column: ^4.1.0
   flutter:
     sdk: flutter
-  flutter_archive: ^6.3.1
   flutter_cache_manager: ^3.3.0
   flutter_image_compress: ^2.5.1
   flutter_inappwebview: ^6.1.5

@@ -58,10 +58,12 @@ gradle.beforeProject { project ->
                 }
                 compileSdk = 36
                 defaultConfig {
-                    // Some plugins still declare minSdk 16 (async_zip builds
-                    // native code and the current NDK refuses anything below
-                    // 21). The app's floor is 24, so raising a library to match
-                    // it changes nothing about what actually ships.
+                    // Some plugins still declare a minSdk as low as 16, and the
+                    // current NDK refuses anything below 21 for a plugin that
+                    // builds native code. None of those builds native code
+                    // today; the floor guards the next one. The app's floor is
+                    // 24, so raising a library to match it changes nothing
+                    // about what actually ships.
                     if (minSdk == null || minSdk < 24) {
                         minSdk = 24
                     }

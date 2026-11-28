@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:material_floating_search_bar_2/material_floating_search_bar_2.dart';
 import 'package:yuuna/creator.dart';
 import 'package:yuuna/dictionary.dart';
 import 'package:yuuna/pages.dart';
@@ -28,7 +27,8 @@ class RecursiveDictionaryPage extends BasePage {
 
 class _RecursiveDictionaryPageState
     extends BasePageState<RecursiveDictionaryPage> {
-  final FloatingSearchBarController _controller = FloatingSearchBarController();
+  final JidoujishoSearchBarController _controller =
+      JidoujishoSearchBarController(isOpen: true);
 
   DictionarySearchResult? _result;
 
@@ -41,15 +41,6 @@ class _RecursiveDictionaryPageState
     _controller.query = widget.searchTerm;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _controller.open();
-
-      Future.delayed(const Duration(milliseconds: 50), () {
-        if (!mounted) {
-          return;
-        }
-        FocusScope.of(context).unfocus();
-      });
-
       appModel.addToSearchHistory(
         searchTerm: widget.searchTerm,
       );
@@ -61,6 +52,7 @@ class _RecursiveDictionaryPageState
 
   @override
   void dispose() {
+    _controller.dispose();
     super.dispose();
   }
 
@@ -72,48 +64,35 @@ class _RecursiveDictionaryPageState
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.only(top: Spacing.semiSmall),
-          child: buildFloatingSearchBar(),
+          child: buildSearchBar(),
         ),
       ),
     );
   }
 
-  Widget buildFloatingSearchBar() {
-    return FloatingSearchBar(
-      physics: const AlwaysScrollableScrollPhysics(
-        parent: BouncingScrollPhysics(),
-      ),
-      hint: t.search_ellipsis,
+  Widget buildSearchBar() {
+    return JidoujishoSearchBar(
       controller: _controller,
-      builder: buildFloatingSearchBody,
-      borderRadius: BorderRadius.zero,
-      elevation: 0,
+      hint: t.search_ellipsis,
+      bodyBuilder: buildSearchBody,
       backgroundColor: theme.appColors.searchBarBackground,
-      backdropColor: Colors.transparent,
-      accentColor: theme.colorScheme.primary,
-      scrollPadding: const EdgeInsets.only(top: 6, bottom: 56),
-      transitionDuration: Duration.zero,
-      margins: const EdgeInsets.symmetric(horizontal: 6),
-      width: double.maxFinite,
-      transition: SlideFadeFloatingSearchBarTransition(),
-      automaticallyImplyBackButton: false,
-      isScrollControlled: true,
+      progress: _isSearching,
       debounceDelay: searchDebounceDelay,
-      onFocusChanged: (focused) {
-        if (!focused) {
+      onQueryChanged: onQueryChanged,
+      onSubmitted: search,
+      onOpenChanged: (isOpen) {
+        if (!isOpen) {
           Navigator.pop(context);
         }
       },
-      progress: _isSearching,
-      leadingActions: [
-        buildBackButton(),
-      ],
-      actions: [
+      leading: ({required isOpen}) => [buildBackButton()],
+      trailing: ({required isOpen}) => [
         buildCreatorButton(),
-        buildSearchButton(),
+        JidoujishoSearchClearButton(
+          controller: _controller,
+          size: textTheme.titleLarge?.fontSize,
+        ),
       ],
-      onQueryChanged: onQueryChanged,
-      onSubmitted: search,
     );
   }
 
@@ -189,50 +168,11 @@ class _RecursiveDictionaryPageState
   }
 
   Widget buildBackButton() {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      showIfClosed: false,
-      child: JidoujishoIconButton(
-        tooltip: t.back,
-        icon: Icons.arrow_back,
-        onTap: () {
-          Navigator.pop(context);
-        },
-      ),
-    );
-  }
-
-  Widget buildSearchButton() {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      builder: (context, animation) {
-        final bar = FloatingSearchAppBar.of(context)!;
-
-        return ValueListenableBuilder<String>(
-          valueListenable: bar.queryNotifer,
-          builder: (context, query, _) {
-            final isEmpty = query.isEmpty;
-
-            return SearchToClear(
-              isEmpty: isEmpty,
-              size: textTheme.titleLarge!.fontSize!,
-              color: bar.style.iconColor,
-              duration: const Duration(milliseconds: 900) * 0.5,
-              onTap: () {
-                if (!isEmpty) {
-                  bar.clear();
-                } else {
-                  bar.isOpen =
-                      !bar.isOpen || (!bar.hasFocus && bar.isAlwaysOpened);
-                }
-
-                setState(() {});
-              },
-              searchButtonSemanticLabel: t.search,
-              clearButtonSemanticLabel: t.clear,
-            );
-          },
-        );
+    return JidoujishoIconButton(
+      tooltip: t.back,
+      icon: Icons.arrow_back,
+      onTap: () {
+        Navigator.pop(context);
       },
     );
   }
@@ -246,82 +186,28 @@ class _RecursiveDictionaryPageState
   }
 
   Widget buildCreatorButton() {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      child: JidoujishoIconButton(
-        size: Theme.of(context).textTheme.titleLarge?.fontSize,
-        tooltip: t.card_creator,
-        icon: Icons.note_add,
-        onTap: () {
-          appModel.openCreator(
-            ref: ref,
-            creatorFieldValues: CreatorFieldValues(
-              textValues: {
-                SentenceField.instance: _controller.query,
-                TermField.instance: '',
-                ClozeBeforeField.instance: '',
-                ClozeInsideField.instance: '',
-                ClozeAfterField.instance: '',
-              },
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget buildSearchClearButton() {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      showIfClosed: false,
-      child: JidoujishoIconButton(
-        size: textTheme.titleLarge?.fontSize,
-        tooltip: t.clear,
-        icon: Icons.manage_search,
-        onTap: showDeleteSearchHistoryPrompt,
-      ),
-    );
-  }
-
-  Future<void> showDeleteSearchHistoryPrompt() async {
-    Widget alertDialog = AlertDialog(
-      title: Text(t.clear_search_title),
-      content: Text(t.clear_search_description),
-      actions: <Widget>[
-        TextButton(
-          child: Text(
-            t.dialog_clear,
-            style: TextStyle(
-              color: theme.colorScheme.primary,
-            ),
+    return JidoujishoIconButton(
+      size: Theme.of(context).textTheme.titleLarge?.fontSize,
+      tooltip: t.card_creator,
+      icon: Icons.note_add,
+      onTap: () {
+        appModel.openCreator(
+          ref: ref,
+          creatorFieldValues: CreatorFieldValues(
+            textValues: {
+              SentenceField.instance: _controller.query,
+              TermField.instance: '',
+              ClozeBeforeField.instance: '',
+              ClozeInsideField.instance: '',
+              ClozeAfterField.instance: '',
+            },
           ),
-          onPressed: () async {
-            await appModel.clearSearchHistory();
-            _controller.clear();
-
-            if (mounted) {
-              Navigator.pop(context);
-              setState(() {});
-            }
-          },
-        ),
-        TextButton(
-          child: Text(t.dialog_cancel),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ],
-    );
-
-    await showDialog(
-      context: context,
-      builder: (context) => alertDialog,
+        );
+      },
     );
   }
 
-  Widget buildFloatingSearchBody(
-    BuildContext context,
-    Animation<double> transition,
-  ) {
+  Widget buildSearchBody(BuildContext context) {
     if (appModel.dictionaries.isEmpty) {
       return buildImportDictionariesPlaceholderMessage();
     }

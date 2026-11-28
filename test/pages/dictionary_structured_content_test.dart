@@ -109,6 +109,17 @@ void main() {
     expect(rendersText(tester, 'かんじ'), isTrue);
   });
 
+  testWidgets('a list marker is drawn on screen', (tester) async {
+    await pumpDefinition(
+      tester,
+      '<ul style="list-style-type:katakana;"><li>a</li></ul>',
+    );
+    final marker = find.byWidgetPredicate((widget) =>
+        widget is RichText && widget.text.toPlainText() == 'ア、');
+    expect(marker, findsOneWidget);
+    expect(tester.getRect(marker).left, greaterThanOrEqualTo(0));
+  });
+
   group('normaliseDictionaryLinks', () {
     test('searches the query of an internal link', () {
       expect(linkQuery('<a href="?query=見る&wildcards=off">→見る</a>'), '見る');

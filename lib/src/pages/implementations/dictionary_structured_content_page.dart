@@ -127,7 +127,10 @@ CustomStylesBuilder dictionaryCustomStyles({
     'text-decoration': 'underline',
   };
   final cell = {'border': '0.3px solid ${_cssColour(borderColor)}'};
-  const list = {'padding': '0'};
+  // List markers are drawn in the start padding: 2.5em fits the widest,
+  // such as ア、, at any font size.
+  const list = {'padding': '0', 'padding-inline-start': '2.5em'};
+  const item = {'padding': '0'};
 
   return (element) {
     switch (element.localName) {
@@ -137,8 +140,9 @@ CustomStylesBuilder dictionaryCustomStyles({
       case 'th':
         return cell;
       case 'ul':
-      case 'li':
         return list;
+      case 'li':
+        return item;
     }
 
     return null;

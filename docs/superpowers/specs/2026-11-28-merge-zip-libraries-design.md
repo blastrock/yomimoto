@@ -37,10 +37,16 @@ import ended at about 400 MB RSS against 227 MB for `async_zip`.
   name them are updated.
 - Import memory stays where it is today: one bank decompressed at a time.
 
+- Every zip read is strict. In its default lenient mode, `archive` decodes
+  a truncated zip as an empty archive, so the mokuro import also switches
+  to `throwOnError: true`: a damaged `.cbz` is refused as `notAnArchive`
+  instead of importing with every page missing. Its `_isZip` check becomes
+  redundant and goes.
+
 ## Non-goals
 
 - Changing the import itself (`importYomichanBanks`, the SQL, progress).
-- Changing the mokuro import.
+- Changing the mokuro import beyond strict decoding.
 
 ## Approaches
 

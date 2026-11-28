@@ -2,8 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Read Yomichan and Migaku dictionaries through `archive`, and remove
-`async_zip` and `flutter_archive`.
+**Goal:** Read Yomichan and Migaku dictionaries through `archive`, remove
+`async_zip` and `flutter_archive`, and make every zip read refuse damaged
+archives, the manga import included.
 
 **Architecture:** A shared helper opens a zip file with `archive`'s
 `InputFileStream` and `ZipDecoder` in strict mode, so a damaged archive
@@ -35,22 +36,65 @@ read. Migaku extracts through the helper, in an isolate.
 
 ## Review Focus
 
-1. **A truncated or corrupt archive** must fail the import. It must not
-   import whatever `archive` managed to decode, which is what `archive` does
-   by default. Covered by tests in Tasks 1 and 2.
+1. **A truncated or corrupt archive** must fail the import. In its default
+   lenient mode, `archive` decodes a zip whose end is cut off as an *empty*
+   archive (checked against 4.7.1). Today that turns a damaged `.cbz` with
+   a separate `.mokuro` into a volume with every page missing. Covered by
+   tests in Tasks 1, 2 and 3.
 2. **A picked file that is not a zip** must fail with an error, not produce
-   an empty dictionary. Covered in Task 1.
+   an empty dictionary. Covered in Task 2.
 3. **Directory entries** (`img/`) in a Yomichan archive must not be written
-   as files. That would block `img/a.png`. Covered in Task 1.
+   as files. That would block `img/a.png`. Covered in Task 2.
 4. **Memory:** every bank's decompressed bytes are released as soon as the
    bank has been read. Otherwise JMdict holds about 180 MB through the
-   import. Covered in Task 1.
+   import. Covered in Task 2.
 5. **A Migaku entry leading outside the directory** (`../x.json`) must not
-   be written outside it. Covered in Task 2.
+   be written outside it. Covered in Task 3.
 
 ---
 
-### Task 1: Yomichan through `archive`
+### Task 1: Refuse damaged manga archives
+
+**Files:**
+- Modify: `lib/src/media/sources/mokuro_import.dart:97-110` and `:191-205`.
+- Test: `test/media/mokuro_import_test.dart` (extend).
+
+**Interfaces:** no signature changes. A damaged archive raises the existing
+`MokuroImportException(MokuroImportError.notAnArchive, ...)`.
+
+- [ ] **Step 1: Write the failing test**
+
+Next to the existing `notAnArchive` test (around line 179), add
+`'refuses a truncated archive'`. Build a volume archive with the file's own
+helpers, picked with a separate `.mokuro` file (the case that imports a
+blank volume today). Rewrite the archive without its last 22 bytes, then
+`expect(() => import(path, ...), failsWith(MokuroImportError.notAnArchive))`.
+Also assert that the volumes directory holds no `.importing` staging
+directory and no volume directory afterwards.
+
+- [ ] **Step 2: Run the test and check that it fails**
+
+Run: `flutter test test/media/mokuro_import_test.dart`
+Expected: the new test fails, because the import succeeds with every page
+missing.
+
+- [ ] **Step 3: Decode strictly, and drop `_isZip`**
+
+- Call `ZipDecoder().decodeStream(input, throwOnError: true)` inside the
+  existing `try`/`catch`, which already maps errors to `notAnArchive`.
+- Delete `_isZip` and the early check that calls it. Strict decoding refuses
+  a non-zip file itself, and the existing `notAnArchive` test pins that.
+
+- [ ] **Step 4: Run the tests and check that they pass**
+
+Run: `flutter test test/media/`
+Expected: all pass.
+
+- [ ] **Step 5: Commit**
+
+Message: `Refuse damaged manga archives`.
+
+### Task 2: Yomichan through `archive`
 
 **Files:**
 - Modify: `lib/src/dictionary/dictionary_utils.dart`: add `readZipArchive`.
@@ -65,7 +109,7 @@ read. Migaku extracts through the helper, in an isolate.
   - `T readZipArchive<T>(String archivePath, T Function(Archive archive) read)`
     in `dictionary_utils.dart`. It opens `InputFileStream(archivePath)`,
     decodes with `ZipDecoder().decodeStream(input, throwOnError: true)`,
-    returns `read(archive)`, and closes the input in `finally`. Task 2
+    returns `read(archive)`, and closes the input in `finally`. Task 3
     uses it.
   - `List<YomichanBank> yomichanBanksOf(Archive archive)` in
     `yomichan_dictionary_format.dart`. It returns the entries where
@@ -145,7 +189,7 @@ Expected: all pass.
 
 Message: `Read Yomichan dictionaries through archive`.
 
-### Task 2: Migaku through `archive`
+### Task 3: Migaku through `archive`
 
 **Files:**
 - Modify: `lib/src/dictionary/formats/migaku_dictionary_format.dart:1-47`.
@@ -153,7 +197,7 @@ Message: `Read Yomichan dictionaries through archive`.
   (create).
 
 **Interfaces:**
-- Consumes: `readZipArchive` from Task 1.
+- Consumes: `readZipArchive` from Task 2.
 - Produces:
   - `void extractMigakuArchive(PrepareDirectoryParams params)`, top level.
     It calls `readZipArchive(params.file.path, ...)` with
@@ -166,7 +210,7 @@ Message: `Read Yomichan dictionaries through archive`.
 
 - [ ] **Step 1: Write the failing tests**
 
-Use the same zip helper and parameters as Task 1, with
+Use the same zip helper and parameters as Task 2, with
 `dictionaryFormat: MigakuFormat.instance`.
 
 - `'extracts the files of the archive'`: an archive with `bank.json` =
@@ -176,7 +220,7 @@ Use the same zip helper and parameters as Task 1, with
   `try {} on ArchiveException {}`, since either refusing or throwing is
   acceptable. Then `File('${resources.parent.path}/evil.json').existsSync()`
   is false.
-- `'a truncated archive fails'`: truncate as in Task 1, then
+- `'a truncated archive fails'`: truncate as in Task 2, then
   `throwsA(isA<ArchiveException>())`.
 
 - [ ] **Step 2: Run the tests and check that they fail**
@@ -199,7 +243,7 @@ deposit tests.
 
 Message: `Extract Migaku dictionaries through archive`.
 
-### Task 3: Remove the packages and update the notes
+### Task 4: Remove the packages and update the notes
 
 **Files:**
 - Modify: `pubspec.yaml`. Remove `async_zip` and `flutter_archive`.

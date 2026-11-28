@@ -62,8 +62,10 @@ enhancements scrape real web pages with it, and the new renderer uses it.
   fallback needs the text in the URL or a small widget-factory hook: the
   builder's choice.
 - `StructuredContentStyle.validListStyleTypes` no longer comes from
-  flutter_html's `ListStyleType`: it becomes the list of types the new
-  renderer draws; `disc` and unknown types still become `square`.
+  flutter_html's `ListStyleType`: it becomes the types the new renderer
+  draws (`circle`, `square`, `none`, and every type
+  `getListMarkerText` knows); `disc` and unknown types still become
+  `square`.
 - `getCustomDefinitionText` walks the `package:html` DOM itself instead of
   using BeautifulSoup and `list_counter`. Its output is pinned by
   characterisation tests written against the current code *before* the swap
@@ -71,6 +73,15 @@ enhancements scrape real web pages with it, and the new renderer uses it.
   `querySelectorAll('table').map((e) => e.remove())` line is a no-op (the
   lazy `map` is never iterated), so tables are kept in card text today; my
   call is to keep that output and delete the dead line.
+- **List markers in card text** (decided by the user): today every item gets
+  the marker for count 0, so only `square` (`▪ `) and `circle` (`◦ `) are
+  right; numbered lists give `0. ` on every item, kana lists `0、`, CJK
+  lists `〇、`/`零、`, and `none` gives `0. `. Square and circle stay exactly as
+  they are; every other style is numbered by the item's position, with the
+  marker text from the new package's public
+  `WidgetFactory.getListMarkerText(type, index)`, and `none` gets no marker.
+  A list whose `ul` has no style, or an `ol`, throws `StateError` today
+  (`firstWhere` without `orElse`); it gets `square` instead (my call).
 - `test/pages/dictionary_structured_content_test.dart` is rewritten against
   the new widget, keeping its cases (link colour and underline, plain text).
 - `docs/TOOLCHAIN.md` loses the `html` pin row; `pubspec.yaml` comments

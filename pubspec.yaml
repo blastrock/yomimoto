@@ -40,11 +40,6 @@ dependencies:
   just_audio: ^0.10.6
   kana_kit: ^2.0.0
   marquee: ^2.2.3
-  material_floating_search_bar_2:
-    # Vendored for one line: ThemeData.appBarTheme changed type to
-    # AppBarThemeData after 0.5.0 was published. See
-    # vendor/material_floating_search_bar_2/UPSTREAM.md.
-    path: vendor/material_floating_search_bar_2
   # lookupMimeType for TtuAssetPathHandler.
   mime: ^2.0.0
   multi_value_listenable_builder: ^0.0.2

@@ -1,3 +1,4 @@
+import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
 import 'package:sqlite3/sqlite3.dart' show Database;
 import 'package:yuuna/database.dart';
@@ -65,5 +66,18 @@ Future<void> deleteDictionaryHelper(DeleteDictionaryParams params) async {
     await deleteDictionaryData(database, params.dictionaryId!);
   } finally {
     await database.close();
+  }
+}
+
+/// Opens the zip file at [archivePath], returns what [read] makes of it and
+/// closes the file. Decoding is strict: a file that is not a zip, or a zip
+/// cut short, throws an [ArchiveException] instead of reading as an empty
+/// archive, which is what the decoder does by default.
+T readZipArchive<T>(String archivePath, T Function(Archive archive) read) {
+  InputFileStream input = InputFileStream(archivePath);
+  try {
+    return read(ZipDecoder().decodeStream(input, throwOnError: true));
+  } finally {
+    input.closeSync();
   }
 }

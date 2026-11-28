@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:async_zip/async_zip.dart';
+import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -160,38 +160,62 @@ String? yomichanResourcePath(String resourceDirectory, String entryName) {
 /// Top-level function for use in compute. Reads the trimmed title from the
 /// `index.json` of the archive at [archivePath].
 String readYomichanTitle(String archivePath) {
-  ZipFileReaderSync reader = ZipFileReaderSync()..open(File(archivePath));
-  try {
-    Map<String, dynamic> index =
-        jsonDecode(utf8.decode(reader.read('index.json')));
-    return (index['title'] as String).trim();
-  } finally {
-    reader.close();
-  }
+  return readZipArchive(archivePath, (archive) {
+    ArchiveFile? index = archive.find('index.json');
+    if (index == null) {
+      throw const FormatException('The archive has no index.json');
+    }
+    Map<String, dynamic> json = jsonDecode(utf8.decode(index.readBytes()!));
+    return (json['title'] as String).trim();
+  });
 }
 
 /// Top-level function for use in compute. Extracts the files of the archive
 /// that are not read from it directly (see [yomichanResourcePath]), which are
 /// the resources definitions refer to, such as images and stylesheets.
 void extractYomichanResources(PrepareDirectoryParams params) {
-  ZipFileReaderSync reader = ZipFileReaderSync()..open(params.file);
-  try {
+  readZipArchive(params.file.path, (archive) {
     int n = 0;
-    for (ZipEntry entry in reader.entries()) {
+    for (ArchiveFile entry in archive.files) {
+      if (!entry.isFile) {
+        continue;
+      }
       String? target =
           yomichanResourcePath(params.resourceDirectory.path, entry.name);
       if (target == null) {
         continue;
       }
-      File file = File(target);
-      file.parent.createSync(recursive: true);
-      reader.readToFile(entry.name, file);
+      File(target).parent.createSync(recursive: true);
+      // Streamed to the file: the entry keeps no copy of its contents.
+      OutputFileStream output = OutputFileStream(target);
+      try {
+        entry.writeContent(output);
+      } finally {
+        output.closeSync();
+      }
       n++;
       params.send(t.import_extract_count(n: n));
     }
-  } finally {
-    reader.close();
-  }
+  });
+}
+
+/// The bank files of [archive] (see [isYomichanBank]). Reading a bank frees
+/// the decompressed bytes its entry keeps, so that only the bank being
+/// imported is held in memory.
+List<YomichanBank> yomichanBanksOf(Archive archive) {
+  return [
+    for (ArchiveFile entry in archive.files)
+      if (entry.isFile && isYomichanBank(entry.name))
+        (
+          name: entry.name,
+          size: entry.size,
+          read: () {
+            Uint8List bytes = entry.readBytes()!;
+            entry.clear();
+            return bytes;
+          },
+        ),
+  ];
 }
 
 /// Top-level function for use in compute. See [DictionaryFormat] for details.
@@ -200,23 +224,12 @@ void importDataYomichanFormat({
   required Database database,
   required int dictionaryId,
 }) {
-  ZipFileReaderSync reader = ZipFileReaderSync()..open(params.file);
-  try {
+  readZipArchive(params.file.path, (archive) {
     importYomichanBanks(
       database: database,
       dictionaryId: dictionaryId,
-      banks: [
-        for (ZipEntry entry in reader.entries())
-          if (!entry.isDir && isYomichanBank(entry.name))
-            (
-              name: entry.name,
-              size: entry.size,
-              read: () => reader.read(entry.name),
-            ),
-      ],
+      banks: yomichanBanksOf(archive),
       onProgress: params.send,
     );
-  } finally {
-    reader.close();
-  }
+  });
 }

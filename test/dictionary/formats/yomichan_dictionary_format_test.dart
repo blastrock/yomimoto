@@ -1,9 +1,163 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:yuuna/database.dart';
 import 'package:yuuna/dictionary.dart';
 
+import '../../database/test_database.dart';
+
 void main() {
+  group('reading the archive', () {
+    late Directory root;
+    late Directory resources;
+    late ReceivePort port;
+
+    setUp(() {
+      root = Directory.systemTemp.createTempSync('yomichan_format_test');
+      resources = Directory(p.join(root.path, 'resources'))..createSync();
+      port = ReceivePort();
+    });
+
+    tearDown(() {
+      port.close();
+      root.deleteSync(recursive: true);
+    });
+
+    /// Write an archive holding [files] (name to contents; null for a
+    /// directory entry) and return its path.
+    String writeZip(Map<String, List<int>?> files) {
+      Archive zip = Archive();
+      for (MapEntry<String, List<int>?> file in files.entries) {
+        List<int>? contents = file.value;
+        zip.addFile(contents == null
+            ? ArchiveFile.directory(file.key)
+            : ArchiveFile.bytes(file.key, contents));
+      }
+      String path = p.join(root.path, 'd.zip');
+      File(path).writeAsBytesSync(ZipEncoder().encodeBytes(zip));
+      return path;
+    }
+
+    String index = '{"title": "  JMdict  ", "format": 3, "revision": "1"}';
+    String termBank = '[["猫","ねこ","","",0,["cat"],1,""]]';
+
+    PrepareDirectoryParams directoryParams(String path) =>
+        PrepareDirectoryParams(
+          file: File(path),
+          resourceDirectory: resources,
+          dictionaryFormat: YomichanFormat.instance,
+          sendPort: port.sendPort,
+          databasePath: '',
+        );
+
+    test('readYomichanTitle returns the trimmed title', () {
+      String path = writeZip({'index.json': utf8.encode(index)});
+
+      expect(readYomichanTitle(path), 'JMdict');
+    });
+
+    test('readYomichanTitle fails on a file that is not a zip', () {
+      String path = p.join(root.path, 'd.zip');
+      File(path).writeAsStringSync('not a zip');
+
+      expect(() => readYomichanTitle(path), throwsA(anything));
+    });
+
+    test('extractYomichanResources writes the resources and nothing else', () {
+      String path = writeZip({
+        'index.json': utf8.encode(index),
+        'term_bank_1.json': utf8.encode(termBank),
+        'kanji_meta_bank_1.json': utf8.encode('[]'),
+        'img/': null,
+        'img/a.png': [1, 2, 3],
+        'sub/term_bank_1.json': utf8.encode('[]'),
+      });
+
+      extractYomichanResources(directoryParams(path));
+
+      List<String> written = [
+        for (FileSystemEntity entity in resources.listSync(recursive: true))
+          if (entity is File) p.relative(entity.path, from: resources.path),
+      ]..sort();
+      expect(written, ['img/a.png', 'sub/term_bank_1.json']);
+      expect(File(p.join(resources.path, 'img', 'a.png')).readAsBytesSync(),
+          [1, 2, 3]);
+    });
+
+    Future<TestDatabase> importArchiveInto(String path) async {
+      TestDatabase database = await openTestDatabase();
+      addTearDown(database.db.close);
+      ReceivePort alerts = ReceivePort();
+      addTearDown(alerts.close);
+      importDataYomichanFormat(
+        params: PrepareDictionaryParams(
+          dictionaryName: 'JMdict',
+          dictionaryFormat: YomichanFormat.instance,
+          file: File(path),
+          resourceDirectory: resources,
+          alertSendPort: alerts.sendPort,
+          sendPort: port.sendPort,
+          databasePath: '',
+        ),
+        database: database.raw,
+        dictionaryId: insertTestDictionary(database.raw, 'JMdict'),
+      );
+      return database;
+    }
+
+    test('importDataYomichanFormat imports the banks of the archive',
+        () async {
+      String path = writeZip({
+        'index.json': utf8.encode(index),
+        'term_bank_1.json': utf8.encode(termBank),
+      });
+
+      TestDatabase database = await importArchiveInto(path);
+
+      expect(countRows(database.raw, 'heading'), 1);
+      expect(countRows(database.raw, 'entry'), 1);
+    });
+
+    test('yomichanBanksOf frees each bank once read', () {
+      Map<String, String> banks = {
+        'term_bank_1.json': termBank,
+        'tag_bank_1.json': '[]',
+      };
+      Archive archive = ZipDecoder().decodeBytes(ZipEncoder().encodeBytes(
+          Archive()
+            ..addFile(ArchiveFile.bytes('index.json', utf8.encode(index)))
+            ..addFile(ArchiveFile.bytes(
+                'term_bank_1.json', utf8.encode(banks['term_bank_1.json']!)))
+            ..addFile(ArchiveFile.bytes(
+                'tag_bank_1.json', utf8.encode(banks['tag_bank_1.json']!)))));
+
+      List<YomichanBank> read = yomichanBanksOf(archive);
+
+      expect(read.map((bank) => bank.name).toSet(), banks.keys.toSet());
+      for (YomichanBank bank in read) {
+        expect(utf8.decode(bank.read()), banks[bank.name]);
+        expect(archive.find(bank.name)!.rawContent, isNull,
+            reason: bank.name);
+      }
+    });
+
+    test('a truncated archive fails the import', () {
+      String path = writeZip({
+        'index.json': utf8.encode(index),
+        'term_bank_1.json': utf8.encode(termBank),
+      });
+      Uint8List bytes = File(path).readAsBytesSync();
+      File(path).writeAsBytesSync(bytes.sublist(0, bytes.length - 22));
+
+      expect(importArchiveInto(path), throwsA(isA<ArchiveException>()));
+    });
+  });
+
   group('yomichanResourcePath', () {
     const String dir = '/res';
 

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yuuna/dictionary.dart';
 
@@ -33,6 +35,94 @@ void main() {
       for (String name in ['../evil.png', 'img/../../evil.png', '/etc/evil']) {
         expect(yomichanResourcePath(dir, name), isNull, reason: name);
       }
+    });
+  });
+
+  group('getCustomDefinitionText', () {
+    String cardText(Object content) => YomichanFormat.instance
+        .getCustomDefinitionText(jsonEncode(content));
+
+    Map<String, Object> list(String tag, Map<String, Object>? style,
+            List<Object> items) =>
+        {
+          'tag': tag,
+          'style': ?style,
+          'content': [
+            for (Object item in items) {'tag': 'li', 'content': item},
+          ],
+        };
+
+    test('keeps a plain string', () {
+      expect(cardText('語'), '語');
+    });
+
+    test('puts each text node on its own line', () {
+      expect(
+        cardText([
+          {'tag': 'span', 'content': 'a'},
+          {'tag': 'br'},
+          'b',
+        ]),
+        'a\nb',
+      );
+    });
+
+    test('puts a ruby reading on the line after its base', () {
+      expect(
+        cardText({
+          'tag': 'ruby',
+          'content': [
+            '漢字',
+            {'tag': 'rt', 'content': 'かんじ'},
+          ],
+        }),
+        '漢字\nかんじ',
+      );
+    });
+
+    test('keeps the cells of a table', () {
+      expect(
+        cardText({
+          'tag': 'table',
+          'content': {
+            'tag': 'tr',
+            'content': [
+              {'tag': 'td', 'content': 'x'},
+              {'tag': 'td', 'content': 'y'},
+            ],
+          },
+        }),
+        'x\ny',
+      );
+    });
+
+    test('marks the items of a square list', () {
+      expect(cardText(list('ul', {'listStyleType': 'square'}, ['a', 'b'])),
+          '▪  a\n▪  b');
+    });
+
+    test('marks the items of a circle list', () {
+      expect(cardText(list('ul', {'listStyleType': 'circle'}, ['a', 'b'])),
+          '◦  a\n◦  b');
+    });
+
+    test('marks a list styled without a list style type as square', () {
+      expect(cardText(list('ul', {'fontWeight': 'bold'}, ['a', 'b'])),
+          '▪  a\n▪  b');
+    });
+
+    test('flattens a list nested in an item into the item', () {
+      expect(
+        cardText(list('ul', {
+          'listStyleType': 'square',
+        }, [
+          [
+            'a',
+            list('ul', {'listStyleType': 'square'}, ['b']),
+          ],
+        ])),
+        '▪  ab',
+      );
     });
   });
 }

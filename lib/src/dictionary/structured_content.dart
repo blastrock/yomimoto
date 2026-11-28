@@ -91,11 +91,14 @@ class StructuredContentChildContent extends StructuredContent
   /// Children to show.
   final List<StructuredContent> children;
 
+  /// The children, with no element around them: appending the fragment
+  /// moves them into the parent, so a list's items and a ruby's reading sit
+  /// directly in it, as the renderer requires.
   @override
   dom.Node toNode() {
-    final node = dom.Element.tag('div');
+    final node = dom.DocumentFragment();
     for (final child in children) {
-      node.nodes.add(child.toNode());
+      node.append(child.toNode());
     }
 
     return node;

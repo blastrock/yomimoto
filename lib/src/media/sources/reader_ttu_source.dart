@@ -5,7 +5,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_floating_search_bar_2/material_floating_search_bar_2.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as path;
 import 'package:yuuna/media.dart';
@@ -25,7 +24,6 @@ class ReaderTtuSource extends ReaderMediaSource {
               ' reader.',
           icon: Icons.library_books,
           outlinedIcon: Icons.library_books_outlined,
-          implementsSearch: false,
           implementsHistory: false,
         );
 
@@ -296,14 +294,11 @@ class ReaderTtuSource extends ReaderMediaSource {
     required BuildContext context,
     required AppModel appModel,
   }) {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      child: JidoujishoIconButton(
-        size: Theme.of(context).textTheme.titleLarge?.fontSize,
-        tooltip: t.ttu_import_books,
-        icon: Icons.add,
-        onTap: () => importBooks(context: context, appModel: appModel),
-      ),
+    return JidoujishoIconButton(
+      size: Theme.of(context).textTheme.titleLarge?.fontSize,
+      tooltip: t.ttu_import_books,
+      icon: Icons.add,
+      onTap: () => importBooks(context: context, appModel: appModel),
     );
   }
 
@@ -312,14 +307,11 @@ class ReaderTtuSource extends ReaderMediaSource {
     required BuildContext context,
     required AppModel appModel,
   }) {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      child: JidoujishoIconButton(
-        size: Theme.of(context).textTheme.titleLarge?.fontSize,
-        tooltip: t.ttu_refresh_library,
-        icon: Icons.refresh,
-        onTap: () => refreshLibrary(context: context, appModel: appModel),
-      ),
+    return JidoujishoIconButton(
+      size: Theme.of(context).textTheme.titleLarge?.fontSize,
+      tooltip: t.ttu_refresh_library,
+      icon: Icons.refresh,
+      onTap: () => refreshLibrary(context: context, appModel: appModel),
     );
   }
 
@@ -374,35 +366,31 @@ class ReaderTtuSource extends ReaderMediaSource {
     ];
   }
 
-  /// Allows user to close the floating search bar of a home tab page
-  /// when open.
+  /// Opens ttu's settings page.
   Widget buildSettingsButton({
     required BuildContext context,
     required WidgetRef ref,
     required AppModel appModel,
   }) {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      child: JidoujishoIconButton(
-        size: Theme.of(context).textTheme.titleLarge?.fontSize,
-        tooltip: t.settings,
-        icon: Icons.settings,
-        onTap: () {
-          appModel.openMedia(
-            ref: ref,
-            mediaSource: this,
-            item: MediaItem(
-              mediaIdentifier: 'settings.html',
-              title: '',
-              mediaSourceIdentifier: ReaderTtuSource.instance.uniqueKey,
-              position: 0,
-              duration: 1,
-              canDelete: false,
-              canEdit: true,
-            ),
-          );
-        },
-      ),
+    return JidoujishoIconButton(
+      size: Theme.of(context).textTheme.titleLarge?.fontSize,
+      tooltip: t.settings,
+      icon: Icons.settings,
+      onTap: () {
+        appModel.openMedia(
+          ref: ref,
+          mediaSource: this,
+          item: MediaItem(
+            mediaIdentifier: 'settings.html',
+            title: '',
+            mediaSourceIdentifier: ReaderTtuSource.instance.uniqueKey,
+            position: 0,
+            duration: 1,
+            canDelete: false,
+            canEdit: true,
+          ),
+        );
+      },
     );
   }
 

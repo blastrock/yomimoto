@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:material_floating_search_bar_2/material_floating_search_bar_2.dart';
 import 'package:yuuna/dictionary.dart';
 import 'package:yuuna/media.dart';
 import 'package:yuuna/pages.dart';
@@ -24,14 +23,16 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
   DictionarySearchResult? _result;
 
   bool _isSearching = false;
-  bool _lastOpenedState = false;
+
+  JidoujishoSearchBarController get _searchBar =>
+      DictionaryTab.instance.searchBarController;
 
   @override
   void initState() {
     super.initState();
     appModelNoUpdate.dictionarySearchAgainNotifier.addListener(searchAgain);
     appModelNoUpdate.dictionaryEntriesNotifier.addListener(() {
-      if (homeTab.floatingSearchBarController.isClosed) {
+      if (_searchBar.isClosed) {
         if (!appModel.isMediaOpen &&
             DictionaryTab.instance ==
                 appModel.tabs.values.toList()[appModel.preferences
@@ -58,7 +59,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
         buildPlaceholder()
       else
         buildDictionaryHistory(),
-      buildFloatingSearchBar(),
+      buildSearchBar(),
     ]);
   }
 
@@ -89,57 +90,47 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     );
   }
 
-  /// The search bar to show at the topmost of the tab body. When selected,
-  /// [buildSearchBarBody] will take the place of the remainder tab body, or
-  /// the elements below the search bar when unselected.
-  @override
-  Widget buildFloatingSearchBar() {
-    return FloatingSearchBar(
-      isScrollControlled: true,
+  /// The search bar at the top of the tab body. While open, its body takes
+  /// the place of the dictionary history.
+  Widget buildSearchBar() {
+    return JidoujishoSearchBar(
+      controller: _searchBar,
       hint: t.search_ellipsis,
-      controller: homeTab.floatingSearchBarController,
-      builder: buildFloatingSearchBody,
-      borderRadius: BorderRadius.zero,
-      elevation: 0,
+      bodyBuilder: buildSearchBody,
       backgroundColor: theme.appColors.searchBarBackground,
       backdropColor: theme.appColors.searchBarBackdrop,
-      accentColor: theme.colorScheme.primary,
-      scrollPadding: const EdgeInsets.only(top: 6, bottom: 56),
-      transitionDuration: Duration.zero,
-      margins: const EdgeInsets.symmetric(horizontal: 6),
-      width: double.maxFinite,
-      transition: SlideFadeFloatingSearchBarTransition(),
-      automaticallyImplyBackButton: false,
       progress: _isSearching,
-      onFocusChanged: (focused) => onFocusChanged(focused: focused),
+      debounceDelay: searchDebounceDelay,
       onQueryChanged: onQueryChanged,
       onSubmitted: search,
-      debounceDelay: searchDebounceDelay,
-      leadingActions: [
-        buildDictionaryButton(),
-        buildBackButton(),
+      onOpenChanged: (_) => setState(() {}),
+      leading: ({required isOpen}) => [
+        if (isOpen) buildBackButton() else buildDictionaryButton(),
       ],
-      actions: [
-        buildClearButton(),
-        buildSearchClearButton(),
-        buildSearchButton(),
+      trailing: ({required isOpen}) => [
+        if (!isOpen) buildClearButton(),
+        if (isOpen) buildSearchClearButton(),
+        JidoujishoSearchClearButton(
+          controller: _searchBar,
+          size: textTheme.titleLarge?.fontSize,
+        ),
       ],
     );
   }
 
-  @override
-  Future<void> onFocusChanged({required bool focused}) async {
-    if (homeTab.floatingSearchBarController.isOpen != _lastOpenedState) {
-      _lastOpenedState = homeTab.floatingSearchBarController.isOpen;
-      if (!_lastOpenedState) {
-        setState(() {});
-      }
-    }
+  /// Closes the search bar.
+  Widget buildBackButton() {
+    return JidoujishoIconButton(
+      size: textTheme.titleLarge?.fontSize,
+      tooltip: t.back,
+      icon: Icons.arrow_back,
+      onTap: _searchBar.close,
+    );
   }
 
   void searchAgain() {
     _result = null;
-    search(homeTab.floatingSearchBarController.query);
+    search(_searchBar.query);
   }
 
   Duration get historyDelay => const Duration(milliseconds: 500);
@@ -183,7 +174,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       );
     } finally {
       if (_result != null) {
-        if (query == homeTab.floatingSearchBarController.query) {
+        if (query == _searchBar.query) {
           if (mounted) {
             setState(() {
               _isSearching = false;
@@ -191,9 +182,9 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
             });
           }
           Future.delayed(historyDelay, () async {
-            if (query == homeTab.floatingSearchBarController.query) {
+            if (query == _searchBar.query) {
               await appModel.addToSearchHistory(
-                searchTerm: homeTab.floatingSearchBarController.query,
+                searchTerm: _searchBar.query,
               );
               if (_result!.headings.isNotEmpty) {
                 await appModel.addToDictionaryHistory(
@@ -209,72 +200,29 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
   }
 
   Widget buildDictionaryButton() {
-    return FloatingSearchBarAction(
-      child: JidoujishoIconButton(
-        size: textTheme.titleLarge?.fontSize,
-        tooltip: t.dictionaries,
-        icon: Icons.auto_stories,
-        onTap: appModel.showDictionaryMenu,
-      ),
+    return JidoujishoIconButton(
+      size: textTheme.titleLarge?.fontSize,
+      tooltip: t.dictionaries,
+      icon: Icons.auto_stories,
+      onTap: appModel.showDictionaryMenu,
     );
   }
 
   Widget buildClearButton() {
-    return FloatingSearchBarAction(
-      child: JidoujishoIconButton(
-        size: textTheme.titleLarge?.fontSize,
-        tooltip: t.clear_dictionary_title,
-        icon: Icons.delete_sweep,
-        onTap: showDeleteDictionaryHistoryPrompt,
-      ),
-    );
-  }
-
-  Widget buildSearchButton() {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      builder: (context, animation) {
-        final bar = FloatingSearchAppBar.of(context)!;
-
-        return ValueListenableBuilder<String>(
-          valueListenable: bar.queryNotifer,
-          builder: (context, query, _) {
-            final isEmpty = query.isEmpty;
-
-            return SearchToClear(
-              isEmpty: isEmpty,
-              size: textTheme.titleLarge!.fontSize!,
-              color: bar.style.iconColor,
-              duration: const Duration(milliseconds: 900) * 0.5,
-              onTap: () {
-                if (!isEmpty) {
-                  bar.clear();
-                } else {
-                  bar.isOpen =
-                      !bar.isOpen || (!bar.hasFocus && bar.isAlwaysOpened);
-                }
-
-                setState(() {});
-              },
-              searchButtonSemanticLabel: t.search,
-              clearButtonSemanticLabel: t.clear,
-            );
-          },
-        );
-      },
+    return JidoujishoIconButton(
+      size: textTheme.titleLarge?.fontSize,
+      tooltip: t.clear_dictionary_title,
+      icon: Icons.delete_sweep,
+      onTap: showDeleteDictionaryHistoryPrompt,
     );
   }
 
   Widget buildSearchClearButton() {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      showIfClosed: false,
-      child: JidoujishoIconButton(
-        size: textTheme.titleLarge?.fontSize,
-        tooltip: t.clear_search_title,
-        icon: Icons.manage_search,
-        onTap: showDeleteSearchHistoryPrompt,
-      ),
+    return JidoujishoIconButton(
+      size: textTheme.titleLarge?.fontSize,
+      tooltip: t.clear_search_title,
+      icon: Icons.manage_search,
+      onTap: showDeleteSearchHistoryPrompt,
     );
   }
 
@@ -297,7 +245,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
             if (!mounted) {
               return;
             }
-            homeTab.floatingSearchBarController.clear();
+            _searchBar.clear();
 
             setState(() {});
             Navigator.pop(context);
@@ -350,21 +298,18 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     );
   }
 
-  Widget buildFloatingSearchBody(
-    BuildContext context,
-    Animation<double> transition,
-  ) {
+  Widget buildSearchBody(BuildContext context) {
     if (appModel.dictionaries.isEmpty) {
       return buildImportDictionariesPlaceholderMessage();
     }
-    if (homeTab.floatingSearchBarController.query.isEmpty) {
+    if (_searchBar.query.isEmpty) {
       if (appModel.getSearchHistory().isEmpty) {
         return buildEnterSearchTermPlaceholderMessage();
       } else {
         return JidoujishoSearchHistory(
           onSearchTermSelect: (searchTerm) {
             setState(() {
-              homeTab.floatingSearchBarController.query = searchTerm;
+              _searchBar.query = searchTerm;
               search(searchTerm);
               FocusManager.instance.primaryFocus?.unfocus();
             });
@@ -414,7 +359,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
                 ? null
                 : () {
                     search(
-                      homeTab.floatingSearchBarController.query,
+                      _searchBar.query,
                       overrideMaximumTerms:
                           _result!.headings.length +
                               appModel.preferences

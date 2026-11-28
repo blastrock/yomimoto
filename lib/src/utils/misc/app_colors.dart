@@ -61,10 +61,10 @@ class AppColors extends ThemeExtension<AppColors> {
     dictionaryLink: Colors.black,
   );
 
-  /// Background of the floating search bars.
+  /// Background of the search bars and the home tab headers.
   final Color searchBarBackground;
 
-  /// Backdrop behind an open floating search bar on the home tabs.
+  /// Backdrop behind an open search bar on the Dictionary tab.
   final Color searchBarBackdrop;
 
   /// Background of each dictionary entry, before the entry opacity is

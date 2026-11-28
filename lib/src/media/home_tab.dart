@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:material_floating_search_bar_2/material_floating_search_bar_2.dart';
 
 /// One tab of the bottom navigation bar on the main menu: an identity, a pair
 /// of icons and the body to show when it is selected. A tab backed by a
@@ -30,10 +29,6 @@ abstract class HomeTab with ChangeNotifier {
   /// The controller to be used for this home tab when it has
   /// enough media items to display that require the tab to be scrollable.
   ScrollController scrollController = ScrollController();
-
-  /// The floating search bar controller for this home tab's page.
-  final FloatingSearchBarController floatingSearchBarController =
-      FloatingSearchBarController();
 
   /// Used to notify the home tab to refresh.
   final ChangeNotifier tabRefreshNotifier = ChangeNotifier();

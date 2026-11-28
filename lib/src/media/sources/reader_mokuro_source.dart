@@ -7,7 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_floating_search_bar_2/material_floating_search_bar_2.dart';
 import 'package:network_to_file_image/network_to_file_image.dart';
 import 'package:path/path.dart' as path;
 import 'package:yuuna/media.dart';
@@ -30,7 +29,6 @@ class ReaderMokuroSource extends ReaderMediaSource {
           description: 'Read manga volumes processed by mokuro.',
           icon: Icons.photo_album,
           outlinedIcon: Icons.photo_album_outlined,
-          implementsSearch: false,
           implementsHistory: false,
           overridesAutoImage: true,
         );
@@ -393,16 +391,13 @@ class ReaderMokuroSource extends ReaderMediaSource {
     required AppModel appModel,
   }) {
     return [
-      FloatingSearchBarAction(
-        showIfOpened: true,
-        child: JidoujishoIconButton(
-          size: Theme.of(context).textTheme.titleLarge?.fontSize,
-          tooltip: t.manga_add_volume,
-          icon: Icons.add,
-          onTap: () => showDialog<void>(
-            context: context,
-            builder: (_) => const MangaAddVolumeDialogPage(),
-          ),
+      JidoujishoIconButton(
+        size: Theme.of(context).textTheme.titleLarge?.fontSize,
+        tooltip: t.manga_add_volume,
+        icon: Icons.add,
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (_) => const MangaAddVolumeDialogPage(),
         ),
       ),
     ];

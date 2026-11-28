@@ -23,7 +23,6 @@ abstract class MediaSource extends HomeTab {
     required this.description,
     required super.icon,
     required super.outlinedIcon,
-    required this.implementsSearch,
     required this.implementsHistory,
     this.overridesAutoImage = false,
   });
@@ -34,10 +33,6 @@ abstract class MediaSource extends HomeTab {
   /// A longer description of what the source can do, or details left by or
   /// regarding the developer.
   final String description;
-
-  /// Whether or not this media source has a search function. If false, this
-  /// media source will have an action executed by [onSearchBarTap].
-  final bool implementsSearch;
 
   /// Whether or not this media source allows adding items to media history.
   /// Note that some media sources produce a history of media items but do
@@ -84,8 +79,8 @@ abstract class MediaSource extends HomeTab {
     required WidgetRef ref,
   }) async {}
 
-  /// Get the floating search bar actions of this source when it is the active
-  /// source being displayed on its respective home tab.
+  /// Get the header actions of this source when it is the active source
+  /// being displayed on its respective home tab.
   List<Widget> getActions({
     required BuildContext context,
     required WidgetRef ref,
@@ -97,14 +92,6 @@ abstract class MediaSource extends HomeTab {
   /// The widget to show when this source is launched. An optional [MediaItem]
   /// can be supplied as a launch parameter.
   BaseSourcePage buildLaunchPage({MediaItem? item});
-
-  /// Executed when the user taps on the search bar of a source that does not
-  /// implement search. Does nothing unless overridden.
-  Future<void> onSearchBarTap({
-    required BuildContext context,
-    required WidgetRef ref,
-    required AppModel appModel,
-  }) async {}
 
   /// This function can be used to clean up resources associated with a
   /// media item upon clearing it.

@@ -13,7 +13,6 @@ abstract class ReaderMediaSource extends MediaSource {
     required super.description,
     required super.icon,
     required super.outlinedIcon,
-    required super.implementsSearch,
     required super.implementsHistory,
     super.overridesAutoImage = false,
   });

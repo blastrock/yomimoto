@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:material_floating_search_bar_2/material_floating_search_bar_2.dart';
 import 'package:yuuna/media.dart';
 import 'package:yuuna/pages.dart';
 import 'package:yuuna/utils.dart';
 
 /// A template for a single home tab's body content in the main menu.
-/// Has a floating search bar which can be customised depending on the
-/// current selected media source.
+/// Has a header which shows the current selected media source and its
+/// actions.
 abstract class BaseTabPage extends BasePage {
   /// Create an instance of this tab page.
   const BaseTabPage({
@@ -36,7 +35,7 @@ abstract class BaseTabPageState<T extends BaseTabPage> extends BasePageState {
   Widget build(BuildContext context) {
     return Stack(children: [
       mediaSource.buildHistoryPage(),
-      buildFloatingSearchBar(),
+      buildHeader(),
     ]);
   }
 
@@ -48,95 +47,39 @@ abstract class BaseTabPageState<T extends BaseTabPage> extends BasePageState {
   /// that reads this.
   MediaSource get mediaSource => homeTab as MediaSource;
 
-  /// Whether or not the search bar is currently in focus.
-  bool _isSearchBarFocused = false;
+  /// The header at the top of the tab body: the icon and name of the
+  /// [MediaSource] backing this tab, and its actions.
+  Widget buildHeader() {
+    final textStyle = textTheme.titleMedium?.copyWith(color: theme.hintColor);
 
-  /// The search bar to show at the topmost of the tab body. When selected,
-  /// [buildSearchBarBody] will take the place of the remainder tab body, or
-  /// the elements below the search bar when unselected.
-  Widget buildFloatingSearchBar() {
-    return FloatingSearchBar(
-          isScrollControlled: true,
-          hint: mediaSource.sourceName,
-          controller: homeTab.floatingSearchBarController,
-          builder: (_, _) => const SizedBox.shrink(),
-          borderRadius: BorderRadius.zero,
-          elevation: 0,
-          backgroundColor: theme.appColors.searchBarBackground,
-          backdropColor: theme.appColors.searchBarBackdrop,
-          accentColor: theme.colorScheme.primary,
-          scrollPadding: const EdgeInsets.only(top: 6, bottom: 56),
-          transitionDuration: Duration.zero,
-          margins: const EdgeInsets.symmetric(horizontal: 6),
-          width: double.maxFinite,
-          transition: SlideFadeFloatingSearchBarTransition(),
-          automaticallyImplyBackButton: false,
-          onFocusChanged: (focused) => onFocusChanged(focused: focused),
-          leadingActions: [
-            buildSourceIcon(),
-            buildBackButton(),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Container(
+        height: JidoujishoSearchBar.height,
+        color: theme.appColors.searchBarBackground,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            Icon(
+              mediaSource.icon,
+              size: textTheme.titleLarge?.fontSize,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                mediaSource.sourceName,
+                style: textStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            ...mediaSource.getActions(
+              context: context,
+              ref: ref,
+              appModel: appModel,
+            ),
           ],
-          actions: mediaSource.getActions(
-            context: context,
-            ref: ref,
-            appModel: appModel,
-          ),
-        );
-  }
-
-  /// Respond to tapping to the search bar and execute an action if the source
-  /// does not implement search.
-  Future<void> onFocusChanged({required bool focused}) async {
-    _isSearchBarFocused = focused;
-
-    if (!_isSearchBarFocused) {
-      homeTab.floatingSearchBarController.close();
-      setState(() {});
-    } else {
-      if (!mediaSource.implementsSearch) {
-        final focusScope = FocusScope.of(context);
-        await mediaSource.onSearchBarTap(
-          context: context,
-          ref: ref,
-          appModel: appModel,
-        );
-        homeTab.floatingSearchBarController.clear();
-        homeTab.floatingSearchBarController.close();
-        setState(() {});
-        focusScope.unfocus();
-      }
-    }
-  }
-
-  /// The body to show when the search bar is currently selected.
-  Widget buildSearchBarBody(
-      BuildContext context, Animation<double> transition) {
-    return Container();
-  }
-
-  /// Anchors the search bar with the icon of the [MediaSource] backing this
-  /// tab.
-  Widget buildSourceIcon() {
-    return FloatingSearchBarAction(
-      child: Icon(
-        mediaSource.icon,
-        size: textTheme.titleLarge?.fontSize,
-      ),
-    );
-  }
-
-  /// Allows user to close the [FloatingSearchBar] when open.
-  Widget buildBackButton() {
-    return FloatingSearchBarAction(
-      showIfOpened: true,
-      showIfClosed: false,
-      child: JidoujishoIconButton(
-        size: textTheme.titleLarge?.fontSize,
-        tooltip: t.back,
-        icon: Icons.arrow_back,
-        onTap: () {
-          homeTab.floatingSearchBarController.close();
-        },
+        ),
       ),
     );
   }

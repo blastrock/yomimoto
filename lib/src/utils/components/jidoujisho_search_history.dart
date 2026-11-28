@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yuuna/models.dart';
 import 'package:yuuna/utils.dart';
 
-/// Used in a floating search bar body for showing search history items.
+/// Used in a search bar body for showing search history items.
 class JidoujishoSearchHistory extends ConsumerStatefulWidget {
   /// Create an instance of this widget.
   const JidoujishoSearchHistory({

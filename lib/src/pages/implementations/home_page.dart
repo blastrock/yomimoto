@@ -124,7 +124,9 @@ class _HomePageState extends BasePageState<HomePage>
   Future<void> switchTab(int index) async {
     HomeTab homeTab = appModelNoUpdate.tabs.values.toList()[index];
     if (index == currentHomeTabIndex) {
-      homeTab.floatingSearchBarController.close();
+      if (homeTab is DictionaryTab) {
+        homeTab.searchBarController.close();
+      }
 
       if (homeTab.scrollController.hasClients) {
         if (homeTab.scrollController.offset > 5000) {

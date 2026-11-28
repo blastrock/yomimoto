@@ -193,6 +193,29 @@ void main() {
       expect(volumes.listSync(), isEmpty);
     });
 
+    test('refuses an archive with a damaged page', () {
+      String path = p.join(sources.path, 'v.cbz');
+      writeStoredZip(path, {'001.jpg': 'PAGE-DATA-001'});
+      String ocrPath = ocrFile('v.mokuro', ocr(['001.jpg']));
+      damage(path, 'PAGE-DATA-001');
+
+      expect(() => import(path, ocrPath: ocrPath),
+          failsWith(MokuroImportError.notAnArchive));
+      expect(volumes.listSync(), isEmpty);
+    });
+
+    test('refuses an archive with a damaged OCR file', () {
+      String path = p.join(sources.path, 'v.cbz');
+      writeStoredZip(path, {
+        'v.mokuro': ocr(['001.jpg'], title: 'TITLE-MARKER'),
+        '001.jpg': 'x',
+      });
+      damage(path, 'TITLE-MARKER');
+
+      expect(() => import(path), failsWith(MokuroImportError.notAnArchive));
+      expect(volumes.listSync(), isEmpty);
+    });
+
     test('refuses OCR that is not a volume', () {
       String path = archive('v.cbz', {'001.jpg': 'x'});
       String ocrPath = ocrFile('v.mokuro', '{"title": ');
@@ -305,4 +328,34 @@ void main() {
     expect(File(p.join(result.directory, 'images', '001.png'))
         .readAsBytesSync(), bytes);
   });
+}
+
+/// Write an archive at [path] holding [files] (name to contents), stored
+/// without compression so that their bytes appear as they are in the file.
+void writeStoredZip(String path, Map<String, String> files) {
+  Archive zip = Archive();
+  for (MapEntry<String, String> file in files.entries) {
+    zip.addFile(ArchiveFile.bytes(file.key, utf8.encode(file.value))
+      ..compression = CompressionType.none);
+  }
+  File(path).writeAsBytesSync(ZipEncoder().encodeBytes(zip));
+}
+
+/// Damage the archive at [path] as a bad disk or download would: change one
+/// byte of the entry data where [marker] is, leaving the zip structure intact.
+void damage(String path, String marker) {
+  Uint8List bytes = File(path).readAsBytesSync();
+  List<int> needle = utf8.encode(marker);
+  for (int i = 0; i + needle.length <= bytes.length; i++) {
+    int j = 0;
+    while (j < needle.length && bytes[i + j] == needle[j]) {
+      j++;
+    }
+    if (j == needle.length) {
+      bytes[i]++;
+      File(path).writeAsBytesSync(bytes);
+      return;
+    }
+  }
+  throw StateError('$marker is not in $path');
 }

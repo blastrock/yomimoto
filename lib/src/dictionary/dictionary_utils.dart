@@ -70,13 +70,14 @@ Future<void> deleteDictionaryHelper(DeleteDictionaryParams params) async {
 }
 
 /// Opens the zip file at [archivePath], returns what [read] makes of it and
-/// closes the file. Decoding is strict: a file that is not a zip, or a zip
-/// cut short, throws an [ArchiveException] instead of reading as an empty
-/// archive, which is what the decoder does by default.
+/// closes the file. Decoding is strict and verified: a file that is not a
+/// zip, or a zip cut short, throws an [ArchiveException] instead of reading
+/// as an empty archive, which is what the decoder does by default, and
+/// reading an entry whose data does not match its checksum throws one too.
 T readZipArchive<T>(String archivePath, T Function(Archive archive) read) {
   InputFileStream input = InputFileStream(archivePath);
   try {
-    return read(ZipDecoder().decodeStream(input, throwOnError: true));
+    return read(ZipDecoder().decodeStream(input, verify: true));
   } finally {
     input.closeSync();
   }

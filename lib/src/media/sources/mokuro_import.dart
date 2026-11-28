@@ -98,9 +98,10 @@ MokuroImportResult importMokuroVolume(MokuroImportParams params) {
   try {
     Archive archive;
     try {
-      // Strict: by default, the decoder reads a file that is not a zip, or
-      // a zip cut short, as an empty archive instead of failing.
-      archive = ZipDecoder().decodeStream(input, throwOnError: true);
+      // Strict and verified: by default, the decoder reads a file that is
+      // not a zip, or a zip cut short, as an empty archive instead of
+      // failing, and reads damaged entry data without noticing.
+      archive = ZipDecoder().decodeStream(input, verify: true);
     } catch (error) {
       throw MokuroImportException(
           MokuroImportError.notAnArchive, error.toString());
@@ -144,6 +145,9 @@ MokuroImportResult importMokuroVolume(MokuroImportParams params) {
         OutputFileStream output = OutputFileStream(image.path);
         try {
           files[entry]!.writeContent(output);
+        } on ArchiveException catch (error) {
+          throw MokuroImportException(
+              MokuroImportError.notAnArchive, error.toString());
         } finally {
           output.closeSync();
         }
@@ -205,6 +209,9 @@ String _readOcr(String? ocrPath, Map<String, ArchiveFile> files) {
 
   try {
     return utf8.decode(inside.single.readBytes() ?? []);
+  } on ArchiveException catch (error) {
+    throw MokuroImportException(
+        MokuroImportError.notAnArchive, error.toString());
   } on FormatException catch (error) {
     throw MokuroImportException(
         MokuroImportError.invalidOcr, error.toString());

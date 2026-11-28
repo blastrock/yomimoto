@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:yuuna/pages.dart';
 
@@ -8,22 +7,26 @@ Future<void> pumpDefinition(
   WidgetTester tester,
   String html, {
   double fontSize = 16,
+  void Function(String)? onSearch,
+  bool settle = true,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Material(
-        child: HtmlWidget(
-          html,
-          textStyle: TextStyle(fontSize: fontSize, color: Colors.green),
-          customStylesBuilder: dictionaryCustomStyles(
+        child: SingleChildScrollView(
+          child: DictionaryHtml(
+            html: html,
+            textStyle: TextStyle(fontSize: fontSize, color: Colors.green),
             linkColor: Colors.black,
-            borderColor: Colors.green,
+            onSearch: onSearch ?? (_) {},
           ),
         ),
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  }
 }
 
 Iterable<TextSpan> textSpans(InlineSpan span) sync* {
@@ -120,6 +123,27 @@ void main() {
     expect(tester.getRect(marker).left, greaterThanOrEqualTo(0));
   });
 
+  testWidgets('a long definition renders at once', (tester) async {
+    await pumpDefinition(
+      tester,
+      List.filled(600, '<span style="font-size:medium;">語</span>').join(),
+      settle: false,
+    );
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(rendersText(tester, '語'), isTrue);
+  });
+
+  testWidgets('tapping a link searches its query', (tester) async {
+    String? searched;
+    await pumpDefinition(
+      tester,
+      '<a href="?query=%E8%A6%8B%E3%82%8B">→見る</a>',
+      onSearch: (term) => searched = term,
+    );
+    await tester.tapOnText(find.textRange.ofSubstring('見る'));
+    expect(searched, '見る');
+  });
+
   group('normaliseDictionaryLinks', () {
     test('searches the query of an internal link', () {
       expect(linkQuery('<a href="?query=見る&wildcards=off">→見る</a>'), '見る');
@@ -131,6 +155,10 @@ void main() {
 
     test('decodes an encoded query', () {
       expect(linkQuery('<a href="?query=%E8%AA%9E">x</a>'), '語');
+    });
+
+    test('searches the text of a link with a malformed query', () {
+      expect(linkQuery('<a href="?query=%FF">語</a>'), '語');
     });
 
     test('searches the text of a link without a query', () {

@@ -46,9 +46,14 @@ final dictionaryEntryHtmlProvider =
 void normaliseDictionaryLinks(dom.Element root) {
   for (final link in root.querySelectorAll('a')) {
     final href = link.attributes['href'] ?? '';
-    final query = href.startsWith('?')
-        ? Uri.tryParse(href)?.queryParameters['query']
-        : null;
+    String? query;
+    if (href.startsWith('?')) {
+      try {
+        query = Uri.tryParse(href)?.queryParameters['query'];
+      } on FormatException {
+        // A malformed escape: the link's text is searched instead.
+      }
+    }
 
     link.attributes['href'] =
         Uri(queryParameters: {'query': query ?? link.text}).toString();
@@ -87,29 +92,71 @@ class DictionaryHtmlWidget extends ConsumerWidget {
     final dictionaryFontSize =
         ref.read(appProvider).preferences.get(Preferences.dictionaryFontSize);
 
-    return HtmlWidget(
-      ref.watch(dictionaryEntryHtmlProvider(entry)),
+    return DictionaryHtml(
+      html: ref.watch(dictionaryEntryHtmlProvider(entry)),
       textStyle: TextStyle(fontSize: dictionaryFontSize, color: textColor),
+      linkColor: linkColor,
+      onSearch: onSearch,
+      buildImage: (attributes) => JidoujishoDictionaryImage(
+        entry: entry,
+        attributes: attributes,
+      ),
+    );
+  }
+}
+
+/// Renders the HTML of a definition, made by [dictionaryEntryHtmlProvider].
+class DictionaryHtml extends StatelessWidget {
+  /// Create an instance of this widget.
+  const DictionaryHtml({
+    required this.html,
+    required this.textStyle,
+    required this.linkColor,
+    required this.onSearch,
+    this.buildImage,
+    super.key,
+  });
+
+  /// The HTML to render.
+  final String html;
+
+  /// The style of the text, whose colour also draws table borders.
+  final TextStyle textStyle;
+
+  /// The colour of links.
+  final Color linkColor;
+
+  /// Searches the term of a tapped link.
+  final void Function(String) onSearch;
+
+  /// Builds a `jidoujisho://` image from its element's attributes.
+  final Widget Function(Map<Object, String> attributes)? buildImage;
+
+  @override
+  Widget build(BuildContext context) {
+    return HtmlWidget(
+      html,
+      // Built at once: from 10,000 characters it would otherwise be built in
+      // an isolate behind a spinner, each time the entry is built again.
+      buildAsync: false,
+      textStyle: textStyle,
       onTapUrl: (url) {
         onSearch.call(Uri.parse(url).queryParameters['query'] ?? '');
         return true;
       },
       customStylesBuilder: dictionaryCustomStyles(
         linkColor: linkColor,
-        borderColor: textColor,
+        borderColor: textStyle.color ?? linkColor,
       ),
       customWidgetBuilder: (element) {
         final src = element.attributes['src'] ?? '';
-        if (element.localName != 'img' || !src.startsWith('jidoujisho://')) {
+        if (buildImage == null ||
+            element.localName != 'img' ||
+            !src.startsWith('jidoujisho://')) {
           return null;
         }
 
-        return InlineCustomWidget(
-          child: JidoujishoDictionaryImage(
-            entry: entry,
-            attributes: element.attributes,
-          ),
-        );
+        return InlineCustomWidget(child: buildImage!(element.attributes));
       },
     );
   }

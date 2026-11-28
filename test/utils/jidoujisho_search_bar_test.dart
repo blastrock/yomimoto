@@ -80,6 +80,19 @@ void main() {
     expect(opened, [true]);
   });
 
+  testWidgets('the keyboard reaches the field right after opening',
+      (tester) async {
+    final controller = JidoujishoSearchBarController();
+    await pumpBar(tester, controller);
+
+    await tester.tap(find.byType(SearchBar));
+    await tester.pump();
+    tester.testTextInput.enterText('ab');
+    await tester.pump();
+
+    expect(controller.query, 'ab');
+  });
+
   testWidgets('leading and trailing are built for the open state',
       (tester) async {
     final controller = JidoujishoSearchBarController();

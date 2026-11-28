@@ -244,7 +244,10 @@ class _JidoujishoSearchBarState extends State<JidoujishoSearchBar> {
                   ),
                 ),
               ),
+            // Keyed so that inserting the body before it keeps the field,
+            // and with it the keyboard connection.
             Positioned(
+              key: const ValueKey('bar'),
               top: 0,
               left: 6,
               right: 6,

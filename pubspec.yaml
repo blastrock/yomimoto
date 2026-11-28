@@ -9,7 +9,7 @@ environment:
 dependencies:
   # Reads every zip the app imports: manga volumes, Yomichan and Migaku
   # dictionaries. Pure Dart, so the imports run in host tests; it inflates
-  # through dart:io's zlib, faster on device than async_zip's native code.
+  # through dart:io's zlib.
   archive: ^4.0.9
   audio_session: ^0.2.4
   cached_network_image: ^3.2.3

@@ -196,6 +196,8 @@
     "manga_hide_bar": "Hide",
     "manga_next_page": "Next page",
     "manga_previous_page": "Previous page",
+    "manga_pair": "Show with the next page",
+    "manga_unpair": "Show alone",
     "stash": "Stash",
     "stash_added": "Added to stash",
     "stash_already": "Already stashed",

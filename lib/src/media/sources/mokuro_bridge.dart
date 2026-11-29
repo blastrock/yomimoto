@@ -45,12 +45,26 @@ class MokuroTapEvent {
   bool get isDismiss => offset < 0 || text.isEmpty;
 }
 
+/// Sent before the page draws a different spread, or the same at another
+/// zoom.
+class MokuroTurnEvent {
+  /// Create the event from its wire form.
+  MokuroTurnEvent.fromJson(Map<String, dynamic> json)
+      : zoom = (json['zoom'] as num).toDouble();
+
+  /// The zoom the spread is to be shown at, 1 being fitted whole.
+  final double zoom;
+}
+
 /// The pages now shown: one, or two side by side.
 class MokuroPageEvent {
   /// Create the event from its wire form.
   MokuroPageEvent.fromJson(Map<String, dynamic> json)
       : pages = (json['pages'] as List<dynamic>).cast<int>(),
-        count = json['count'] as int;
+        count = json['count'] as int,
+        zoom = (json['zoom'] as num).toDouble(),
+        left = (json['left'] as num).toDouble(),
+        top = (json['top'] as num).toDouble();
 
   /// The indices of the pages shown, in ascending order.
   final List<int> pages;
@@ -63,6 +77,22 @@ class MokuroPageEvent {
 
   /// The highest page shown: the reading position.
   int get last => pages.last;
+
+  /// The zoom the pages are to be shown at, 1 being fitted whole.
+  final double zoom;
+
+  /// The left of the pages in CSS pixels, at zoom 1.
+  final double left;
+
+  /// The top of the pages in CSS pixels, at zoom 1.
+  final double top;
+
+  /// The WebView scroll, in physical pixels, putting the top left of the
+  /// pages at the top left of the screen once at [zoom].
+  ({int x, int y}) scrollOffset(double devicePixelRatio) => (
+        x: (left * zoom * devicePixelRatio).round(),
+        y: (top * zoom * devicePixelRatio).round(),
+      );
 }
 
 /// A bridge command failed on the web side or timed out.
@@ -105,7 +135,7 @@ class MokuroBridge {
   }
 
   /// Must equal `PROTOCOL_VERSION` in `assets/manga-reader/reader.js`.
-  static const int protocolVersion = 3;
+  static const int protocolVersion = 4;
 
   /// Timeout applied to every command.
   static const Duration commandTimeout = Duration(seconds: 10);
@@ -125,9 +155,9 @@ class MokuroBridge {
   /// Called when the middle of the screen is tapped away from any text.
   final void Function()? onMenu;
 
-  /// Called before the page draws a different spread. The page waits until
-  /// the returned future completes.
-  final Future<void> Function()? onTurn;
+  /// Called before the page draws a different spread, or the same at
+  /// another zoom. The page waits until the returned future completes.
+  final Future<void> Function(MokuroTurnEvent)? onTurn;
 
   /// Called when the next page is asked for on the last spread.
   final void Function()? onEnd;
@@ -151,7 +181,7 @@ class MokuroBridge {
       case 'menu':
         onMenu?.call();
       case 'turn':
-        return onTurn?.call();
+        return onTurn?.call(MokuroTurnEvent.fromJson(message));
       case 'end':
         onEnd?.call();
       default:
@@ -196,6 +226,12 @@ class MokuroBridge {
 
   /// Show the spread holding [page].
   Future<void> goToPage(int page) => _call('goToPage', args: {'page': page});
+
+  /// Show the current page with the next one, or a pair's first page alone.
+  Future<void> togglePair() => _call('togglePair');
+
+  /// Completes once the page has painted what it was asked to.
+  Future<void> painted() => _call('painted');
 
   /// Select [length] characters from [start] in the shown block's text.
   Future<void> highlight({required int start, required int length}) =>

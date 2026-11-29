@@ -311,12 +311,23 @@ edit it**. Access is the global `t` (exported via `utils.dart`), e.g.
   `MokuroBridge.protocolVersion`: bump both when a message changes shape.
   The page stores nothing.
 
-  Before drawing a different spread, the page decodes its images, sends
-  `turn` and waits for the app's reply; it sends `page` once the spread is
-  painted. In the E-ink theme, `onTurn` arms the panel's own full refresh
-  for the next frame (`EinkRefresh`: the Supernote's `EinkManager`, found
-  by reflection in `MainActivity`), or else covers the screen in white for
-  300 ms, which the next `page` removes.
+  Every page is shown alone, unless the bar's pair button marked it to be
+  shown with the next one (`togglePair`; marks are the page's memory, for
+  the open volume only, and a new pair drops the one it overlaps). The
+  layout is always the spread fitted whole, which is zoom 1 and the
+  zoom-out limit; a single page in landscape asks to be shown at the
+  page's width, which the app applies natively (`zoomBy`, `scrollTo` to
+  the page's top left) on `page`. Swipes turn pages up to the row's width.
+
+  Before drawing a different spread, or the same at another zoom, the page
+  decodes its images, sends `turn` (with the zoom) and waits for the app's
+  reply; it sends `page` once the spread is painted. In the E-ink theme,
+  `onTurn` arms the panel's own full refresh for the next frame
+  (`EinkRefresh`: the Supernote's `EinkManager`, found by reflection in
+  `MainActivity`), or else covers the screen in white for 300 ms, which
+  the next `page` removes. When the zoom changes, the white cover is used
+  on the Supernote too: it hides the spread drawn at the old zoom, and
+  comes down with a full refresh once the zoom is applied.
 
   Volumes come in two ways, both from the tab's `+` popup: a file, or a
   catalog download. A file import picks one volume through the system

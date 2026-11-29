@@ -4,7 +4,7 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 1
-/// Strings: 252
+/// Strings: 254
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -331,6 +331,8 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get manga_hide_bar => 'Hide';
 	String get manga_next_page => 'Next page';
 	String get manga_previous_page => 'Previous page';
+	String get manga_pair => 'Show with the next page';
+	String get manga_unpair => 'Show alone';
 	String get stash => 'Stash';
 	String get stash_added => 'Added to stash';
 	String get stash_already => 'Already stashed';
@@ -591,6 +593,8 @@ extension on Translations {
 			case 'manga_hide_bar': return 'Hide';
 			case 'manga_next_page': return 'Next page';
 			case 'manga_previous_page': return 'Previous page';
+			case 'manga_pair': return 'Show with the next page';
+			case 'manga_unpair': return 'Show alone';
 			case 'stash': return 'Stash';
 			case 'stash_added': return 'Added to stash';
 			case 'stash_already': return 'Already stashed';

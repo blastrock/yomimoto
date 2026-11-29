@@ -15,7 +15,7 @@ import {
 } from './mokuro-layout.js';
 
 /** Must equal MokuroBridge.protocolVersion in the app. */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 const params = new URLSearchParams(location.search);
 const debug = params.get('debug') === '1';
@@ -92,7 +92,15 @@ let current = 0;
 // or gone to, or the first page of the spread turned to. Rotating the
 // device re-pairs the pages around it.
 let anchor = 0;
+// Pages marked as pairs, by their first page: each is shown with the next
+// one. Forgotten with the volume.
+let pairs = new Set();
 let shownPages = [];
+// The shown spread's pages and zoom, as one key: a change of either is a
+// redraw the app is told about.
+let shownKey = '';
+// The zoom at which the shown spread's row is as wide as the screen.
+let shownWidthZoom = 1;
 let shownBlock;
 // Whether a render is under way, and whether another was asked for
 // meanwhile.
@@ -103,14 +111,16 @@ function isLandscape() {
   return matchMedia('(orientation: landscape)').matches;
 }
 
-/** Portrait: one page per spread. Landscape: the cover alone, then pairs. */
-function pairPages(count, landscape) {
-  if (!landscape) {
-    return Array.from({ length: count }, (_, i) => [i]);
-  }
-  const result = [[0]];
-  for (let i = 1; i < count; i += 2) {
-    result.push(i + 1 < count ? [i, i + 1] : [i]);
+/** One page per spread, but a page marked in [marks] with the next one. */
+function pairPages(count, marks) {
+  const result = [];
+  for (let i = 0; i < count; i++) {
+    if (marks.has(i) && i + 1 < count) {
+      result.push([i, i + 1]);
+      i++;
+    } else {
+      result.push([i]);
+    }
   }
   return result;
 }
@@ -241,7 +251,10 @@ function positionLines(container) {
 
 /**
  * Lay the current spread out, fitted to the viewport, off the page. `decoded`
- * settles once its images are decoded, or have failed to.
+ * settles once its images are decoded, or have failed to. `widthZoom` is the
+ * zoom at which the row is as wide as the screen; `zoom`, the one the app
+ * shows it at: that one for a single page in landscape, fitted whole
+ * otherwise. `left` and `top` are the row's offset at zoom 1.
  */
 function buildSpread() {
   const pages = spreads[current];
@@ -253,6 +266,11 @@ function buildSpread() {
   const viewportWidth = document.documentElement.clientWidth;
   const viewportHeight = document.documentElement.clientHeight;
   const fit = Math.min(viewportWidth / totalWidth, viewportHeight / height);
+  const widthZoom = Math.max(1, viewportWidth / (totalWidth * fit));
+  // No more than the viewport's maximum-scale (index.html).
+  const zoom = pages.length === 1 && isLandscape() ? Math.min(5, widthZoom) : 1;
+  const left = (viewportWidth - totalWidth * fit) / 2;
+  const top = (viewportHeight - height * fit) / 2;
 
   const slots = pages.map((index) => {
     const data = volume.pages[index];
@@ -269,15 +287,19 @@ function buildSpread() {
   const decoded = Promise.allSettled(
     slots.map((slot) => slot.querySelector('img').decode())
   );
-  return { pages, slots, decoded };
+  return { pages, slots, decoded, zoom, widthZoom, left, top };
+}
+
+function spreadKey(spread) {
+  return `${spread.pages.join()}@${spread.zoom}`;
 }
 
 /**
- * Show the current spread. A different spread than the one shown waits for
- * the app's reply to `turn` first, so that an e-ink panel can be readied
- * for it: its images are decoded before, so the frame drawn after the reply
- * is the whole spread. A render asked for meanwhile is folded into this one,
- * without a second `turn`.
+ * Show the current spread. A different spread than the one shown, or the
+ * same at another zoom, waits for the app's reply to `turn` first, so that
+ * an e-ink panel can be readied for it: its images are decoded before, so
+ * the frame drawn after the reply is the whole spread. A render asked for
+ * meanwhile is folded into this one, without a second `turn`.
  */
 async function render() {
   if (rendering) {
@@ -292,11 +314,10 @@ async function render() {
       renderAgain = false;
       spread = buildSpread();
       await spread.decoded;
-      const isTurn =
-        shownPages.length > 0 && spread.pages.join() !== shownPages.join();
+      const isTurn = spreadKey(spread) !== shownKey;
       if (isTurn && !turned && !renderAgain) {
         turned = true;
-        await send({ type: 'turn' });
+        await send({ type: 'turn', zoom: spread.zoom });
       }
     } while (renderAgain);
     showSlots(spread);
@@ -305,7 +326,8 @@ async function render() {
   }
 }
 
-function showSlots({ pages, slots }) {
+function showSlots(spread) {
+  const { pages, slots, zoom, left, top } = spread;
   const container = document.getElementById('spread');
   hideBlock();
   container.replaceChildren(...slots);
@@ -316,12 +338,15 @@ function showSlots({ pages, slots }) {
   preload(current + 1);
   preload(current - 1);
 
-  if (pages.join() !== shownPages.join()) {
+  shownWidthZoom = spread.widthZoom;
+  const key = spreadKey(spread);
+  if (key !== shownKey) {
+    shownKey = key;
     shownPages = pages;
-    // Once painted, so that the app can uncover the screen.
+    // Once painted, so that the app can zoom and uncover the screen.
     requestAnimationFrame(() =>
       requestAnimationFrame(() =>
-        send({ type: 'page', pages, count: volume.pages.length })
+        send({ type: 'page', pages, count: volume.pages.length, zoom, left, top })
       )
     );
   }
@@ -344,7 +369,7 @@ function showSpread(index, page) {
 }
 
 function relayout() {
-  spreads = pairPages(volume.pages.length, isLandscape());
+  spreads = pairPages(volume.pages.length, pairs);
   current = spreadOf(anchor);
   render();
 }
@@ -472,7 +497,8 @@ function onTouchEnd(event) {
   const dx = event.changedTouches[0].clientX - touchStart.x;
   const dy = event.changedTouches[0].clientY - touchStart.y;
   touchStart = undefined;
-  if ((window.visualViewport?.scale ?? 1) >= 1.01) {
+  // Zoomed in past the row's width, a swipe pans.
+  if ((window.visualViewport?.scale ?? 1) > shownWidthZoom + 0.01) {
     return;
   }
   if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) {
@@ -523,6 +549,31 @@ async function goToPage({ page }) {
   showSpread(spreadOf(Number(page)), Number(page));
 }
 
+/**
+ * Show the current page with the next one, or, on a pair, alone again. A
+ * new pair drops the one it overlaps: the next page's.
+ */
+async function togglePair() {
+  const page = spreads[current][0];
+  if (spreads[current].length === 2) {
+    pairs.delete(page);
+  } else if (page + 1 < volume.pages.length) {
+    pairs.delete(page + 1);
+    pairs.add(page);
+  } else {
+    return;
+  }
+  anchor = page;
+  relayout();
+}
+
+/** Resolves once the frames asked for so far are painted. */
+async function painted() {
+  await new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+  );
+}
+
 async function highlight({ start, length }) {
   if (!shownBlock) {
     return;
@@ -557,6 +608,8 @@ window.mokuroHost = {
   nextPage,
   prevPage,
   goToPage,
+  togglePair,
+  painted,
   highlight,
   clearSelection,
   clearOverlay,
@@ -571,7 +624,7 @@ async function start() {
   volume = await response.json();
   send({ type: 'ready', protocolVersion: PROTOCOL_VERSION });
 
-  spreads = pairPages(volume.pages.length, isLandscape());
+  spreads = pairPages(volume.pages.length, pairs);
   const page = Math.max(0, Math.min(volume.pages.length - 1, Number(params.get('page')) || 0));
   current = spreadOf(page);
   anchor = page;

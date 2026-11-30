@@ -323,9 +323,10 @@ class BaseSourcePageState<T extends BaseSourcePage> extends BasePageState<T> {
               shape: const RoundedRectangleBorder(),
               child: Column(
                 children: [
-                  const LinearProgressIndicator(
+                  LinearProgressIndicator(
                     backgroundColor: Colors.transparent,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.red),
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
                     minHeight: 2.75,
                   ),
                   Expanded(child: Container())

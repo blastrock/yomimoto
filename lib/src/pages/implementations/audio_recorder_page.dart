@@ -267,8 +267,8 @@ class _AudioRecorderDialogPageState
                 height: 48,
                 width: 48,
                 padding: const EdgeInsets.all(16),
-                child: const CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation(Colors.red),
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation(theme.colorScheme.primary),
                 ),
               )
             else
@@ -309,8 +309,8 @@ class _AudioRecorderDialogPageState
     return TextButton(
       child: Text(
         t.dialog_stop,
-        style: const TextStyle(
-          color: Colors.red,
+        style: TextStyle(
+          color: theme.colorScheme.error,
         ),
       ),
       onPressed: () {

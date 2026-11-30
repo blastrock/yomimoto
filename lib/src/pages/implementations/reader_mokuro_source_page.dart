@@ -226,7 +226,9 @@ class _ReaderMokuroSourcePageState
               if (_barShown) buildBar(),
               buildDictionary(),
               if (_flashShown)
-                const IgnorePointer(child: ColoredBox(color: Colors.white)),
+                IgnorePointer(
+                  child: ColoredBox(color: theme.colorScheme.surface),
+                ),
             ],
           ),
         ),

@@ -87,8 +87,7 @@ class DictionaryHtmlWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textColor = Theme.of(context).colorScheme.onSurface;
-    final linkColor = Theme.of(context).appColors.dictionaryLink ??
-        Theme.of(context).colorScheme.error;
+    final linkColor = Theme.of(context).appColors.dictionaryLink;
     final dictionaryFontSize =
         ref.read(appProvider).preferences.get(Preferences.dictionaryFontSize);
 

@@ -211,6 +211,15 @@ Concrete pages live in `lib/src/pages/implementations/`. Dialogs are pages too.
 
 Reusable widgets are `lib/src/utils/components/jidoujisho_*.dart`.
 
+Colours come from each theme's `ColorScheme` (`AppThemes.lightScheme`,
+`darkScheme`, `einkScheme`); the UI stays Material 2 (`useMaterial3: false`),
+so `AppThemes` sets the legacy `ThemeData` fields and component themes from
+it. `primary` marks actions (text actions, links, progress, selection),
+`secondary` things that are on (switches, sliders, toggles), `error` warnings
+and destructive actions. `AppColors` names app-specific colours, each defined
+from a scheme role; only the dictionary chips and `ttu` still hold literal
+colours. Do not write colour literals in widgets.
+
 The E-ink theme borders windows, text buttons and the dictionary's quick
 actions; other buttons have no border in it, deliberately.
 

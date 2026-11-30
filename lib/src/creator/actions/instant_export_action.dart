@@ -150,7 +150,7 @@ class InstantExportAction extends QuickAction {
   }) async {
     bool hasDuplicates = await appModel.checkForDuplicates(heading.term);
     if (hasDuplicates) {
-      return Colors.red;
+      return Theme.of(appModel.navigatorKey.currentContext!).colorScheme.error;
     } else {
       return null;
     }

@@ -67,7 +67,7 @@ class MangaCatalogTile extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: ColoredBox(
-                      color: Colors.grey.shade800.withValues(alpha: 0.3),
+                      color: theme.appColors.imagePlaceholder,
                       child: FadeInImage(
                         placeholder: MemoryImage(kTransparentImage),
                         imageErrorBuilder: (_, _, _) =>
@@ -86,14 +86,15 @@ class MangaCatalogTile extends StatelessWidget {
                     child: Container(
                       alignment: Alignment.center,
                       padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
-                      color: Colors.black.withValues(alpha: 0.6),
+                      color: theme.colorScheme.inverseSurface
+                          .withValues(alpha: 0.6),
                       child: Text(
                         title,
                         overflow: TextOverflow.ellipsis,
                         maxLines: 2,
                         textAlign: TextAlign.center,
                         style: style.copyWith(
-                            color: Colors.white,
+                            color: theme.colorScheme.onInverseSurface,
                             fontSize: style.fontSize! * 0.9),
                       ),
                     ),
@@ -127,11 +128,11 @@ class MangaCatalogTile extends StatelessWidget {
                         width: 20,
                         height: 20,
                         decoration: BoxDecoration(
-                          color: Colors.green.shade700,
+                          color: theme.colorScheme.secondary,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.check,
-                            size: 14, color: Colors.white),
+                        child: Icon(Icons.check,
+                            size: 14, color: theme.colorScheme.onSecondary),
                       ),
                     ),
                 ],

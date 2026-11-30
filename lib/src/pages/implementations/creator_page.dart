@@ -982,7 +982,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
         return JidoujishoIconButton(
             tooltip: locked ? t.field_unlock : t.field_lock,
             size: textTheme.titleLarge?.fontSize,
-            enabledColor: locked ? Colors.red : null,
+            enabledColor: locked ? theme.colorScheme.secondary : null,
             icon: locked ? Icons.lock : field.icon,
             onTap: () {
               creatorModel.toggleLock(field);
@@ -1074,7 +1074,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
         return JidoujishoIconButton(
           size: Theme.of(context).textTheme.titleLarge?.fontSize,
           tooltip: t.close_on_export,
-          enabledColor: value ? Colors.red : null,
+          enabledColor: value ? theme.colorScheme.secondary : null,
           icon: Icons.exit_to_app,
           onTap: () {
             appModel.preferences.toggle(Preferences.closeCreatorOnExport);

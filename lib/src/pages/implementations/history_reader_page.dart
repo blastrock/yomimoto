@@ -52,7 +52,7 @@ abstract class HistoryReaderPageState<T extends HistoryReaderPage>
         alignment: Alignment.bottomLeft,
         children: [
           ColoredBox(
-            color: Colors.grey.shade800.withValues(alpha: 0.3),
+            color: theme.appColors.imagePlaceholder,
             child: AspectRatio(
               aspectRatio: mediaSource.aspectRatio,
               child: FadeInImage(
@@ -74,7 +74,7 @@ abstract class HistoryReaderPageState<T extends HistoryReaderPage>
               padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
               height: constraints.maxHeight * 0.25,
               width: double.maxFinite,
-              color: Colors.black.withValues(alpha: 0.6),
+              color: theme.colorScheme.inverseSurface.withValues(alpha: 0.6),
               child: Text(
                 mediaSource.getDisplayTitleFromMediaItem(item),
                 overflow: TextOverflow.ellipsis,
@@ -82,7 +82,7 @@ abstract class HistoryReaderPageState<T extends HistoryReaderPage>
                 textAlign: TextAlign.center,
                 softWrap: true,
                 style: textTheme.bodySmall!.copyWith(
-                    color: Colors.white,
+                    color: theme.colorScheme.onInverseSurface,
                     fontSize: textTheme.bodySmall!.fontSize! * 0.9),
               ),
             );
@@ -96,8 +96,10 @@ abstract class HistoryReaderPageState<T extends HistoryReaderPage>
                   : ((item.position / item.duration) > 0.97)
                       ? 1
                       : (item.position / item.duration),
-              backgroundColor: Colors.white.withValues(alpha: 0.6),
-              valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+              backgroundColor:
+                  theme.colorScheme.onInverseSurface.withValues(alpha: 0.6),
+              valueColor:
+                  AlwaysStoppedAnimation<Color>(theme.colorScheme.secondary),
               minHeight: 2,
             ),
         ],

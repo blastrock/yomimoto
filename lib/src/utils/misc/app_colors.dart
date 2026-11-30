@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:yuuna/media.dart';
 
-/// Colours the app needs that have no slot in [ColorScheme]. Each theme sets
-/// its own values; read them with [AppColorsTheme.appColors].
+/// Names for the colours the app's widgets use, each defined from a role of
+/// the theme's [ColorScheme], except the chips' and the book's. Read them
+/// with [AppColorsTheme.appColors].
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   /// Create the colours for one theme.
@@ -15,51 +16,51 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.quickActionBackground,
     required this.nestedChipBackground,
     required this.ttu,
+    required this.dictionaryLink,
     this.chipBackground,
     this.chipForeground,
     this.nestedChipForeground,
-    this.dictionaryLink,
   });
 
-  /// Colours for the light theme.
-  static const AppColors light = AppColors(
-    searchBarBackground: Color.fromARGB(255, 229, 229, 229),
-    searchBarBackdrop: Colors.white,
-    dictionaryCard: Color.fromARGB(255, 249, 249, 249),
-    dictionaryPopup: Color.fromARGB(255, 242, 242, 242),
-    imagePlaceholder: Colors.black12,
-    quickActionBackground: Color(0x0D000000),
-    nestedChipBackground: Color(0xFFEF5350),
-    ttu: TtuColours.light,
-  );
+  /// The colours of a theme whose colour scheme is [scheme], and whose book
+  /// colours are [ttu].
+  AppColors.fromScheme(
+    ColorScheme scheme, {
+    required this.ttu,
+    Color? quickActionBackground,
+    this.nestedChipBackground = const Color(0xFFEF5350),
+    this.chipBackground,
+    this.chipForeground,
+    this.nestedChipForeground,
+  })  : searchBarBackground = scheme.surfaceContainer,
+        searchBarBackdrop = scheme.surface,
+        dictionaryCard = scheme.surfaceContainerLow,
+        dictionaryPopup = scheme.surfaceContainer,
+        imagePlaceholder = scheme.surfaceContainerHighest,
+        quickActionBackground = quickActionBackground ??
+            scheme.onSurface.withValues(alpha: 0.05),
+        dictionaryLink = scheme.primary;
 
-  /// Colours for the dark theme.
-  static const AppColors dark = AppColors(
-    searchBarBackground: Color.fromARGB(255, 30, 30, 30),
-    searchBarBackdrop: Colors.black,
-    dictionaryCard: Color.fromARGB(255, 16, 16, 16),
-    dictionaryPopup: Color.fromARGB(255, 43, 43, 43),
-    imagePlaceholder: Colors.white10,
-    quickActionBackground: Color(0x0DFFFFFF),
-    nestedChipBackground: Color(0xFFEF5350),
-    ttu: TtuColours.black,
-  );
+  /// Colours for the light theme, whose colour scheme is [scheme].
+  AppColors.light(ColorScheme scheme)
+      : this.fromScheme(scheme, ttu: TtuColours.light);
 
-  /// Colours for the e-ink theme.
-  static const AppColors eink = AppColors(
-    searchBarBackground: Color.fromARGB(255, 229, 229, 229),
-    searchBarBackdrop: Colors.white,
-    dictionaryCard: Colors.white,
-    dictionaryPopup: Colors.white,
-    imagePlaceholder: Colors.black12,
-    quickActionBackground: Colors.transparent,
-    nestedChipBackground: Colors.white,
-    ttu: TtuColours.eink,
-    chipBackground: Colors.black,
-    chipForeground: Colors.white,
-    nestedChipForeground: Colors.black,
-    dictionaryLink: Colors.black,
-  );
+  /// Colours for the dark theme, whose colour scheme is [scheme].
+  AppColors.dark(ColorScheme scheme)
+      : this.fromScheme(scheme, ttu: TtuColours.black);
+
+  /// Colours for the e-ink theme, whose colour scheme is [scheme]: chips are
+  /// black and white, and quick actions have no tint.
+  AppColors.eink(ColorScheme scheme)
+      : this.fromScheme(
+          scheme,
+          ttu: TtuColours.eink,
+          quickActionBackground: Colors.transparent,
+          nestedChipBackground: Colors.white,
+          chipBackground: Colors.black,
+          chipForeground: Colors.white,
+          nestedChipForeground: Colors.black,
+        );
 
   /// Background of the search bars and the home tab headers.
   final Color searchBarBackground;
@@ -75,7 +76,8 @@ class AppColors extends ThemeExtension<AppColors> {
   /// is applied.
   final Color dictionaryPopup;
 
-  /// Filler for an empty slot in the creator's image carousel.
+  /// Filler for an empty image: a slot in the creator's image carousel, or a
+  /// cover or picture not loaded yet.
   final Color imagePlaceholder;
 
   /// Tint behind the icon of a dictionary quick action.
@@ -96,9 +98,8 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Text colour of a nested chip. If null, it is that of its chip.
   final Color? nestedChipForeground;
 
-  /// Colour of the links in a definition. If null, it is the colour scheme's
-  /// error colour.
-  final Color? dictionaryLink;
+  /// Colour of the links in a definition.
+  final Color dictionaryLink;
 
   @override
   AppColors copyWith({
@@ -156,7 +157,7 @@ class AppColors extends ThemeExtension<AppColors> {
       chipForeground: t < 0.5 ? chipForeground : other.chipForeground,
       nestedChipForeground:
           t < 0.5 ? nestedChipForeground : other.nestedChipForeground,
-      dictionaryLink: t < 0.5 ? dictionaryLink : other.dictionaryLink,
+      dictionaryLink: Color.lerp(dictionaryLink, other.dictionaryLink, t)!,
     );
   }
 }

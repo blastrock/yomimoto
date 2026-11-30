@@ -199,7 +199,7 @@ class _ImmersionKitSentencesDialogPageState
       children: [
         if (result.imageUrl.isNotEmpty)
           ColoredBox(
-            color: Colors.grey.shade900.withValues(alpha: 0.3),
+            color: theme.appColors.imagePlaceholder,
             child: AspectRatio(
               aspectRatio: 16 / 9,
               child: FadeInImage(

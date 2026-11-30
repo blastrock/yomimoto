@@ -864,7 +864,7 @@ class _JidoujishoSelectableTextState extends State<JidoujishoSelectableText>
         cursorOpacityAnimates: cursorOpacityAnimates,
         cursorOffset: cursorOffset,
         paintCursorAboveText: paintCursorAboveText,
-        backgroundCursorColor: CupertinoColors.inactiveGray,
+        backgroundCursorColor: Theme.of(context).colorScheme.outline,
         enableInteractiveSelection: widget.enableInteractiveSelection,
         magnifierConfiguration: widget.magnifierConfiguration ??
             TextMagnifier.adaptiveMagnifierConfiguration,

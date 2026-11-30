@@ -24,8 +24,10 @@ void main() {
   test('e-ink is a light theme to MaterialApp', () {
     expect(AppThemeMode.eink.materialMode, ThemeMode.light);
     expect(AppThemeMode.system.materialMode, ThemeMode.system);
-    expect(AppThemes.lightFor(AppThemeMode.eink).appColors, AppColors.eink);
-    expect(AppThemes.lightFor(AppThemeMode.dark).appColors, AppColors.light);
+    expect(AppThemes.lightFor(AppThemeMode.eink).colorScheme,
+        AppThemes.einkScheme());
+    expect(AppThemes.lightFor(AppThemeMode.dark).colorScheme,
+        AppThemes.lightScheme());
   });
 
   test('e-ink text and icons are pure black on white', () {
@@ -40,8 +42,9 @@ void main() {
   });
 
   test('the e-ink dictionary surfaces are white', () {
-    expect(AppColors.eink.dictionaryPopup, Colors.white);
-    expect(AppColors.eink.dictionaryCard, Colors.white);
+    AppColors colours = AppThemes.eink().appColors;
+    expect(colours.dictionaryPopup, Colors.white);
+    expect(colours.dictionaryCard, Colors.white);
   });
 
   test('e-ink windows and text buttons have a thin black border', () {
@@ -58,15 +61,33 @@ void main() {
   });
 
   test('quick actions lose their tint in e-ink only', () {
-    expect(AppColors.eink.quickActionBackground, Colors.transparent);
-    expect(AppColors.light.quickActionBackground, const Color(0x0D000000));
-    expect(AppColors.dark.quickActionBackground, const Color(0x0DFFFFFF));
+    expect(AppThemes.eink().appColors.quickActionBackground,
+        Colors.transparent);
+    for (ThemeData theme in [AppThemes.light(), AppThemes.dark()]) {
+      expect(theme.appColors.quickActionBackground,
+          theme.colorScheme.onSurface.withValues(alpha: 0.05));
+    }
   });
 
-  test('dictionary links are black in e-ink only', () {
-    expect(AppColors.eink.dictionaryLink, Colors.black);
-    expect(AppColors.light.dictionaryLink, isNull);
-    expect(AppColors.dark.dictionaryLink, isNull);
+  test('dictionary links are the primary colour, black in e-ink', () {
+    expect(AppThemes.eink().appColors.dictionaryLink, Colors.black);
+    for (ThemeData theme in [AppThemes.light(), AppThemes.dark()]) {
+      expect(theme.appColors.dictionaryLink, theme.colorScheme.primary);
+    }
+  });
+
+  test('switches and sliders take the secondary colour', () {
+    for (ThemeData theme in [
+      AppThemes.light(),
+      AppThemes.dark(),
+      AppThemes.eink(),
+    ]) {
+      Color secondary = theme.colorScheme.secondary;
+      expect(theme.switchTheme.thumbColor!.resolve({WidgetState.selected}),
+          secondary);
+      expect(theme.sliderTheme.activeTrackColor, secondary);
+      expect(theme.sliderTheme.thumbColor, secondary);
+    }
   });
 
   test('each theme carries its book colours', () {

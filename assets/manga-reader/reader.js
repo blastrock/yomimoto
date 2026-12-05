@@ -17,11 +17,13 @@ import {
   clampView,
   defaultView,
   doubleTapView,
+  easeView,
   edgesOnScreen,
+  flingStep,
   panBy,
   zoomAround,
 } from './view.js';
-import { createGestureRecognizer } from './gestures.js';
+import { createGestureRecogniser } from './gestures.js';
 
 /** Must equal MokuroBridge.protocolVersion in the app. */
 export const PROTOCOL_VERSION = 5;
@@ -409,6 +411,12 @@ const views = new Map();
 let layoutLandscape = false;
 // The running momentum or animation's frame request.
 let motion;
+// How fast the spread is moving, in px/ms: Infinity while animating.
+let motionSpeed = 0;
+
+/** Below this speed, in px/ms, a fling no longer visibly moves: a touch
+ * then is a tap again. */
+const VISIBLE_SPEED = 0.1;
 
 function viewport() {
   return {
@@ -447,6 +455,13 @@ function stopMotion() {
     cancelAnimationFrame(motion);
     motion = undefined;
   }
+  motionSpeed = 0;
+  setMoving(false);
+}
+
+function endMotion() {
+  motion = undefined;
+  motionSpeed = 0;
   setMoving(false);
 }
 
@@ -454,30 +469,20 @@ function stopMotion() {
  * is slow or stopped by the edges. */
 function fling(vx, vy) {
   stopMotion();
-  if (Math.hypot(vx, vy) < 0.1) {
+  if (Math.hypot(vx, vy) < VISIBLE_SPEED) {
     return;
   }
   setMoving(true);
+  motionSpeed = Math.hypot(vx, vy);
   let last = performance.now();
   const step = (now) => {
-    const dt = Math.min(now - last, 50);
-    last = now;
-    const before = currentView();
-    setView(panBy(before, vx * dt, vy * dt, shownLayout.box, viewport()));
-    const after = currentView();
-    // An edge stops its axis.
-    if (after.x === before.x) {
-      vx = 0;
-    }
-    if (after.y === before.y) {
-      vy = 0;
-    }
-    const decay = Math.pow(0.995, dt);
-    vx *= decay;
-    vy *= decay;
-    if (Math.hypot(vx, vy) < 0.02) {
-      motion = undefined;
-      setMoving(false);
+    const next = flingStep(currentView(), vx, vy, now - last, shownLayout.box, viewport());
+    last = Math.max(last, now);
+    setView(next.view);
+    ({ vx, vy } = next);
+    motionSpeed = Math.hypot(vx, vy);
+    if (motionSpeed < 0.02) {
+      endMotion();
       return;
     }
     motion = requestAnimationFrame(step);
@@ -489,20 +494,14 @@ function fling(vx, vy) {
 function animateTo(target, duration = 200) {
   stopMotion();
   setMoving(true);
+  motionSpeed = Infinity;
   const from = currentView();
   const begin = performance.now();
   const step = (now) => {
-    const progress = Math.min(1, (now - begin) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const along = (a, b) => a + (b - a) * eased;
-    setView({
-      zoom: along(from.zoom, target.zoom),
-      x: along(from.x, target.x),
-      y: along(from.y, target.y),
-    });
-    if (progress === 1) {
-      motion = undefined;
-      setMoving(false);
+    const progress = (now - begin) / duration;
+    setView(easeView(from, target, progress));
+    if (progress >= 1) {
+      endMotion();
       return;
     }
     motion = requestAnimationFrame(step);
@@ -629,11 +628,15 @@ function onTap({ x, y }) {
 // turns the page only away from an edge that was already reached.
 let edgesAtDown = { left: true, right: true };
 
+/** Stop the spread; true if it was visibly moving, which makes this touch
+ * no tap. */
 function onDown() {
+  const stopped = motionSpeed > VISIBLE_SPEED;
   stopMotion();
   if (shownLayout) {
     edgesAtDown = edgesOnScreen(currentView(), shownLayout.box, viewport());
   }
+  return stopped;
 }
 
 function onPan({ dx, dy }) {
@@ -693,7 +696,7 @@ function onDragZoom({ factor, x, y }) {
   setView(zoomAround(view, view.zoom * factor, x, y, shownLayout.box, viewport()));
 }
 
-const recognizer = createGestureRecognizer({
+const recogniser = createGestureRecogniser({
   zoneOf,
   isText: (x, y) => textAt(x, y) !== undefined,
   schedule: (fn, ms) => {
@@ -712,7 +715,13 @@ const recognizer = createGestureRecognizer({
 });
 
 function pointerOf(event) {
-  return { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp };
+  return {
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    t: event.timeStamp,
+    primary: event.isPrimary,
+  };
 }
 
 function onSelectionChange() {
@@ -826,10 +835,10 @@ async function start() {
   render();
 
   layoutLandscape = isLandscape();
-  document.addEventListener('pointerdown', (e) => recognizer.down(pointerOf(e)));
-  document.addEventListener('pointermove', (e) => recognizer.move(pointerOf(e)));
-  document.addEventListener('pointerup', (e) => recognizer.up(pointerOf(e)));
-  document.addEventListener('pointercancel', (e) => recognizer.cancel(pointerOf(e)));
+  document.addEventListener('pointerdown', (e) => recogniser.down(pointerOf(e)));
+  document.addEventListener('pointermove', (e) => recogniser.move(pointerOf(e)));
+  document.addEventListener('pointerup', (e) => recogniser.up(pointerOf(e)));
+  document.addEventListener('pointercancel', (e) => recogniser.cancel(pointerOf(e)));
   document.addEventListener('selectionchange', onSelectionChange);
   window.addEventListener('resize', onResize);
 }

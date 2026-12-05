@@ -5,7 +5,8 @@
 //
 // Taps on text and in the tap zones act at once. Only the middle half waits
 // for a second tap, which makes a double-tap, or, held and dragged, a
-// continuous zoom. A touch that moves is a pan; two fingers are a pinch.
+// continuous zoom. A touch that moves is a pan; two fingers are a pinch. A
+// touch that stops the page moving (onDown returns true) is no tap.
 
 /** How far a touch may move and still be a tap. */
 export const SLOP = 10;
@@ -13,8 +14,9 @@ export const SLOP = 10;
 /** How long a middle tap waits for a second one. */
 export const DOUBLE_TAP_MS = 250;
 
-/** How long a touch may be held and still be a tap. */
-export const LONG_PRESS_MS = 500;
+/** How long a touch may be held and still be a tap: Android's long-press
+ * timeout, after which the WebView starts a native selection. */
+export const LONG_PRESS_MS = 400;
 
 /** How far the second tap of a double-tap may land from the first. */
 export const DOUBLE_TAP_DISTANCE = 40;
@@ -33,12 +35,13 @@ function distance(a, b) {
  * Create a recogniser. `options`: `zoneOf(x)` gives 'next', 'prev' or
  * 'middle'; `isText(x, y)` whether text is there; `schedule(fn, ms)` runs
  * `fn` later and returns its cancel function; and the callbacks, each
- * optional: `onDown()`, `onTap({ x, y })`, `onDoubleTap({ x, y })`,
+ * optional: `onDown()`, returning true when the touch stopped the page
+ * moving, `onTap({ x, y })`, `onDoubleTap({ x, y })`,
  * `onPan({ dx, dy })`, `onPanEnd({ dx, dy, vx, vy })`,
  * `onPinch({ scale, cx, cy, dcx, dcy })`, `onPinchEnd()`,
  * `onDragZoom({ factor, x, y })`, `onDragZoomEnd()`.
  */
-export function createGestureRecognizer(options) {
+export function createGestureRecogniser(options) {
   const { zoneOf, isText, schedule } = options;
   const emit = (name, arg) => options[name]?.(arg);
 
@@ -56,6 +59,8 @@ export function createGestureRecognizer(options) {
   let pending;
   // The first tap of a double-tap: where a double-tap or drag-zoom acts.
   let focal;
+  // Whether the first finger stopped the page moving, which no tap does.
+  let stoppedMotion = false;
   // The two pinching fingers' distance and midpoint, last time.
   let pinchLast;
 
@@ -100,7 +105,13 @@ export function createGestureRecognizer(options) {
     mode = 'idle';
   }
 
+  /** `e.primary`: no other finger is down, whatever the recogniser holds. */
   function down(e) {
+    if (e.primary && pointers.size > 0) {
+      // Releases that never arrived.
+      pointers.clear();
+      abandon();
+    }
     if (pointers.size === 0) {
       if (isSecondTap(e)) {
         pending.cancel();
@@ -115,7 +126,7 @@ export function createGestureRecognizer(options) {
       start = e;
       last = e;
       samples = [e];
-      emit('onDown');
+      stoppedMotion = emit('onDown') === true;
       return;
     }
 
@@ -199,7 +210,7 @@ export function createGestureRecognizer(options) {
     mode = 'idle';
     switch (ended) {
       case 'down':
-        if (held >= LONG_PRESS_MS) {
+        if (held >= LONG_PRESS_MS || stoppedMotion) {
           return;
         }
         if (isText(e.x, e.y) || zoneOf(e.x) !== 'middle') {

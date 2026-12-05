@@ -5,7 +5,9 @@ import {
   clampView,
   defaultView,
   doubleTapView,
+  easeView,
   edgesOnScreen,
+  flingStep,
   panBy,
   zoomAround,
 } from '../../assets/manga-reader/view.js';
@@ -109,4 +111,42 @@ test('doubleTapView goes back from any other zoom', () => {
 test('panBy stops at the edges', () => {
   const view = panBy({ zoom: 4, x: -1160, y: 0 }, 300, 0, box, vp);
   assert.equal(view.x, -1160);
+});
+
+test('flingStep moves and slows down', () => {
+  const step = flingStep({ zoom: 4, x: -1500, y: -900 }, 1, 0, 16, box, vp);
+  assert.equal(step.view.x, -1484);
+  close(step.vx, Math.pow(0.995, 16));
+  assert.equal(step.vy, 0);
+});
+
+test('flingStep ignores a frame from before the release', () => {
+  const view = { zoom: 4, x: -1500, y: -900 };
+  const step = flingStep(view, 1, 0.5, -8, box, vp);
+  assert.deepEqual(step.view, view);
+  assert.equal(step.vx, 1);
+  assert.equal(step.vy, 0.5);
+});
+
+test('flingStep stops an axis at an edge', () => {
+  const step = flingStep({ zoom: 4, x: -1160, y: -900 }, 1, 0.5, 16, box, vp);
+  assert.equal(step.view.x, -1160);
+  assert.equal(step.vx, 0);
+  assert.ok(step.vy > 0);
+});
+
+test('easeView starts at the start, even before it', () => {
+  const from = { zoom: 1, x: 0, y: 0 };
+  const to = { zoom: 2.5, x: -309, y: -450 };
+  assert.deepEqual(easeView(from, to, 0), from);
+  assert.deepEqual(easeView(from, to, -0.1), from);
+});
+
+test('easeView ends at the target', () => {
+  const from = { zoom: 1, x: 0, y: 0 };
+  const to = { zoom: 2.5, x: -309, y: -450 };
+  assert.deepEqual(easeView(from, to, 1), to);
+  assert.deepEqual(easeView(from, to, 1.2), to);
+  const half = easeView(from, to, 0.5);
+  assert.ok(half.zoom > 1.75 && half.zoom < 2.5, `eases out: ${half.zoom}`);
 });

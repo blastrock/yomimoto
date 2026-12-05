@@ -88,3 +88,34 @@ export function doubleTapView(view, def, px, py, box, viewport) {
   }
   return zoomAround(view, Math.min(MAX_ZOOM, 2.5 * def.zoom), px, py, box, viewport);
 }
+
+/** One frame of a fling: [view] moved along ([vx], [vy]) px/ms for [dt] ms
+ * as far as the bounds allow, and the velocity left. An edge stops its
+ * axis; a frame timed before the release (a negative [dt]) does nothing. */
+export function flingStep(view, vx, vy, dt, box, viewport) {
+  const time = Math.min(Math.max(dt, 0), 50);
+  if (time === 0) {
+    return { view, vx, vy };
+  }
+  const moved = panBy(view, vx * time, vy * time, box, viewport);
+  const decay = Math.pow(0.995, time);
+  return {
+    view: moved,
+    vx: moved.x === view.x ? 0 : vx * decay,
+    vy: moved.y === view.y ? 0 : vy * decay,
+  };
+}
+
+/** The view [progress] of the way from [from] to [to], easing out; before
+ * the start it is [from], past the end [to]. */
+export function easeView(from, to, progress) {
+  if (progress <= 0) {
+    return { ...from };
+  }
+  if (progress >= 1) {
+    return { ...to };
+  }
+  const eased = 1 - Math.pow(1 - progress, 3);
+  const along = (a, b) => a + (b - a) * eased;
+  return { zoom: along(from.zoom, to.zoom), x: along(from.x, to.x), y: along(from.y, to.y) };
+}

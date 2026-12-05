@@ -1,16 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createGestureRecognizer } from '../../assets/manga-reader/gestures.js';
+import { createGestureRecogniser } from '../../assets/manga-reader/gestures.js';
 
 /** A recogniser on a 1000 px wide screen, text in (600–700, 100–200), with
  * a fake clock: `advance` moves it on and fires the timers due. */
-function setup() {
+function setup({ onDown } = {}) {
   let now = 0;
   const timers = [];
   const calls = [];
   const record = (name) => (arg) => calls.push([name, arg]);
-  const recognizer = createGestureRecognizer({
+  const recogniser = createGestureRecogniser({
     zoneOf: (x) => (x < 250 ? 'next' : x > 750 ? 'prev' : 'middle'),
     isText: (x, y) => x >= 600 && x <= 700 && y >= 100 && y <= 200,
     schedule: (fn, ms) => {
@@ -18,7 +18,10 @@ function setup() {
       timers.push(timer);
       return () => (timer.live = false);
     },
-    onDown: record('down'),
+    onDown: (arg) => {
+      record('down')(arg);
+      return onDown?.();
+    },
     onTap: record('tap'),
     onDoubleTap: record('doubleTap'),
     onPan: record('pan'),
@@ -38,9 +41,9 @@ function setup() {
     }
   };
   const at = (id, x, y) => ({ id, x, y, t: now });
-  const down = (id, x, y) => recognizer.down(at(id, x, y));
-  const move = (id, x, y) => recognizer.move(at(id, x, y));
-  const up = (id, x, y) => recognizer.up(at(id, x, y));
+  const down = (id, x, y) => recogniser.down(at(id, x, y));
+  const move = (id, x, y) => recogniser.move(at(id, x, y));
+  const up = (id, x, y) => recogniser.up(at(id, x, y));
   const tap = (x, y) => {
     down(1, x, y);
     advance(50);
@@ -49,7 +52,7 @@ function setup() {
   // Every call but onDown, which only readies the consumer.
   const named = (...names) =>
     calls.filter(([name]) => name !== 'down' && (names.length === 0 || names.includes(name)));
-  return { recognizer, advance, at, down, move, up, tap, named };
+  return { recogniser, advance, at, down, move, up, tap, named };
 }
 
 test('tap on text fires at once', () => {
@@ -212,7 +215,45 @@ test('double tap and drag zooms', () => {
 test('cancel fires nothing', () => {
   const g = setup();
   g.down(1, 500, 300);
-  g.recognizer.cancel(g.at(1, 500, 300));
+  g.recogniser.cancel(g.at(1, 500, 300));
+  g.advance(500);
+  assert.deepEqual(g.named(), []);
+});
+
+test('a touch that stops motion is no tap', () => {
+  const g = setup({ onDown: () => true });
+  g.tap(100, 300);
+  g.tap(650, 150);
+  g.tap(500, 300);
+  g.advance(500);
+  assert.deepEqual(g.named(), []);
+});
+
+test('a touch that stops motion still pans', () => {
+  const g = setup({ onDown: () => true });
+  g.down(1, 300, 300);
+  g.move(1, 400, 300);
+  g.up(1, 400, 300);
+  assert.equal(g.named('pan').length, 1);
+  assert.equal(g.named('panEnd').length, 1);
+});
+
+test('a primary down forgets fingers whose release was lost', () => {
+  const g = setup();
+  g.down(1, 500, 300);
+  // Finger 1's release never arrives.
+  g.recogniser.down({ ...g.at(2, 100, 300), primary: true });
+  g.advance(50);
+  g.up(2, 100, 300);
+  assert.deepEqual(g.named('tap'), [['tap', { x: 100, y: 300 }]]);
+  assert.deepEqual(g.named('pinch', 'pinchEnd'), []);
+});
+
+test('a press as long as Android\'s long press is not a tap', () => {
+  const g = setup();
+  g.down(1, 650, 150);
+  g.advance(420);
+  g.up(1, 650, 150);
   g.advance(500);
   assert.deepEqual(g.named(), []);
 });

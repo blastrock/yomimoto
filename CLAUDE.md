@@ -259,6 +259,9 @@ edit it**. Access is the global `t` (exported via `utils.dart`), e.g.
   delete and Refresh run ttu's own code through `TtuHostOperations` (a
   headless WebView on the fork's `host` route), then `syncLibrary`
   reconciles the mirror. ttu's manager page is not reachable from the app.
+  An import skips, without loading it, a book whose title is already in the
+  library (ttu's own key) or earlier in the same pick, and lists the skipped
+  titles at the end: the user re-imports a whole library to add its new books.
 
   The **stash** is a per-book list of saved words (`StashItem`, a foreign key to
   the book's `media_item` row, `ON DELETE CASCADE`), filled by the

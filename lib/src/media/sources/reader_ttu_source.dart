@@ -215,13 +215,13 @@ class ReaderTtuSource extends ReaderMediaSource {
       if (!context.mounted) {
         return;
       }
-      await runWithProgress(
+      TtuImportResult? result = await runWithProgress(
         context: context,
         message: t.ttu_importing,
         task: () => TtuHostOperations.run(
           (bridge) async {
             try {
-              await bridge.importBooks(
+              return await bridge.importBooks(
                 urls,
                 timeout: Duration(seconds: 60 + totalBytes ~/ (256 * 1024)),
               );
@@ -233,10 +233,46 @@ class ReaderTtuSource extends ReaderMediaSource {
           importDirectory: staging,
         ),
       );
+      if (result != null && result.skipped.isNotEmpty && context.mounted) {
+        await showImportSummary(context: context, result: result);
+      }
     } finally {
       staging.deleteSync(recursive: true);
       await FilePicker.clearTemporaryFiles();
     }
+  }
+
+  /// Tell the user how many books [result] imported and which it skipped
+  /// because their title was already in the library.
+  Future<void> showImportSummary({
+    required BuildContext context,
+    required TtuImportResult result,
+  }) async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.ttu_import_finished),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.ttu_import_imported_count(n: result.imported.length)),
+              const SizedBox(height: 16),
+              Text(t.ttu_import_skipped_heading),
+              const SizedBox(height: 8),
+              for (String title in result.skipped) Text(title),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t.dialog_close),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Ask for confirmation, then delete [item]'s book from ttu and the

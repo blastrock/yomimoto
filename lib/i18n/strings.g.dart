@@ -4,7 +4,7 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 1
-/// Strings: 254
+/// Strings: 257
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -283,6 +283,9 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get ttu_operation_failed => 'Library operation failed';
 	String get ttu_import_books => 'Import books';
 	String get ttu_importing => 'Importing books…';
+	String get ttu_import_finished => 'Import finished';
+	String ttu_import_imported_count({required Object n}) => 'Imported: ${n}';
+	String get ttu_import_skipped_heading => 'Already in your library, skipped:';
 	String get ttu_unsupported_files => 'Only EPUB, HTMLZ and TXT files can be imported';
 	String get ttu_delete_book_confirm => 'Delete this book and its reading position?';
 	String get ttu_deleting => 'Deleting book…';
@@ -545,6 +548,9 @@ extension on Translations {
 			case 'ttu_operation_failed': return 'Library operation failed';
 			case 'ttu_import_books': return 'Import books';
 			case 'ttu_importing': return 'Importing books…';
+			case 'ttu_import_finished': return 'Import finished';
+			case 'ttu_import_imported_count': return ({required Object n}) => 'Imported: ${n}';
+			case 'ttu_import_skipped_heading': return 'Already in your library, skipped:';
 			case 'ttu_unsupported_files': return 'Only EPUB, HTMLZ and TXT files can be imported';
 			case 'ttu_delete_book_confirm': return 'Delete this book and its reading position?';
 			case 'ttu_deleting': return 'Deleting book…';

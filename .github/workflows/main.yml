@@ -37,3 +37,7 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      # The manga reader page's pure modules (view.js, gestures.js).
+      - name: Test manga reader page
+        run: node --test test/manga_reader/*.test.mjs

@@ -49,6 +49,7 @@ dart run drift_dev schema generate drift_schemas/ test/database/generated/
 dart run slang                                             # regenerate lib/i18n/strings.g.dart
 flutter analyze                                            # must report no issues, infos included
 flutter test                                               # unit tests in test/
+node --test test/manga_reader/*.test.mjs                  # the manga reader page's pure modules
 flutter build apk --release --split-per-abi
 tool/build_release.sh                                      # the same, signed: prompts for the keystore password
 ```
@@ -60,13 +61,14 @@ mechanical ones.
 `test/` mirrors `lib/src/`. The tests cover pure code and the database layer,
 which runs against in-memory or temp-file SQLite: no device, no mocks. They
 characterise current behaviour, oddities included, rather than prescribe it.
-Anything touching `AppModel` or the WebView is verified by manual device
-testing.
+`test/manga_reader/` is the exception: `node:test` tests of the manga reader
+page's DOM-free modules. Anything touching `AppModel` or the WebView is
+verified by manual device testing.
 
 CI (`.github/workflows/main.yml`) fetches the pinned ttu build, fails if
 regenerating the generated files changes anything (the Drift schema dump and
-its test helpers included), then runs `flutter analyze` and `flutter test`. It
-builds no APK.
+its test helpers included), then runs `flutter analyze`, `flutter test` and
+the manga reader page's node tests. It builds no APK.
 
 ## Toolchain
 

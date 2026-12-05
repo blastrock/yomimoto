@@ -184,9 +184,22 @@ class _HomePageState extends BasePageState<HomePage>
 
   List<Widget> buildActions() {
     return [
+      buildStashButton(),
       buildCreatorButton(),
       buildSettingsButton(),
     ];
+  }
+
+  Widget buildStashButton() {
+    return JidoujishoIconButton(
+      tooltip: t.stash,
+      icon: Icons.bookmarks_outlined,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => const StashPage(),
+        ),
+      ),
+    );
   }
 
   Widget buildCreatorButton() {

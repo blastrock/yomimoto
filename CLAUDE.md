@@ -266,7 +266,9 @@ edit it**. Access is the global `t` (exported via `utils.dart`), e.g.
   The **stash** is a per-book list of saved words (`StashItem`, a foreign key to
   the book's `media_item` row, `ON DELETE CASCADE`), filled by the
   `AddToStashAction` quick action and shown by `StashPage` / `StashItemPage`
-  from the library's long-press dialog. A `tap` event carries the tapped
+  from the library's long-press dialog. The home app bar's stash button opens
+  `StashPage` without a book: every book's stash, oldest first, each item with
+  its book's title. A `tap` event carries the tapped
   character's `position` in ttu bookmark units; `ReaderTtuSource.peekBook` opens
   `b.html?id=N&peek=<position>`, which starts at that position and saves no
   bookmark for the session. Card fields take their sentence and book from a

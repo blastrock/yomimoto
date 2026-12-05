@@ -3,24 +3,24 @@ import 'package:yuuna/media.dart';
 import 'package:yuuna/pages.dart';
 import 'package:yuuna/utils.dart';
 
-/// The words stashed while reading a book, in reading order. Long-press
-/// selects items for deletion.
+/// The words stashed while reading a book, in reading order, or those of
+/// every book, oldest first. Long-press selects items for deletion.
 class StashPage extends BasePage {
-  /// Create the page for [item]'s stash.
+  /// Create the page for [item]'s stash, or every book's when [item] is null.
   const StashPage({
-    required this.item,
+    this.item,
     super.key,
   });
 
-  /// The book whose stash is shown.
-  final MediaItem item;
+  /// The book whose stash is shown; null shows every book's stash.
+  final MediaItem? item;
 
   @override
   BasePageState<StashPage> createState() => _StashPageState();
 }
 
 class _StashPageState extends BasePageState<StashPage> {
-  List<StashItem> _items = [];
+  List<BookStashItem> _items = [];
   final Set<int> _selected = {};
 
   bool get _isSelecting => _selected.isNotEmpty;
@@ -28,7 +28,19 @@ class _StashPageState extends BasePageState<StashPage> {
   @override
   void initState() {
     super.initState();
-    _items = appModelNoUpdate.getStashItems(widget.item);
+    _items = _load();
+  }
+
+  List<BookStashItem> _load() {
+    MediaItem? book = widget.item;
+    if (book == null) {
+      return appModelNoUpdate.getAllStashItems();
+    }
+
+    return [
+      for (StashItem item in appModelNoUpdate.getStashItems(book))
+        (item: item, mediaItem: book),
+    ];
   }
 
   void _reload() {
@@ -36,8 +48,9 @@ class _StashPageState extends BasePageState<StashPage> {
       return;
     }
     setState(() {
-      _items = appModelNoUpdate.getStashItems(widget.item);
-      _selected.removeWhere((id) => !_items.any((item) => item.id == id));
+      _items = _load();
+      _selected
+          .removeWhere((id) => !_items.any((entry) => entry.item.id == id));
     });
   }
 
@@ -49,9 +62,9 @@ class _StashPageState extends BasePageState<StashPage> {
     });
   }
 
-  Future<void> _open(StashItem item) async {
+  Future<void> _open(BookStashItem entry) async {
     ResolvedStashItem resolved =
-        await appModelNoUpdate.resolveStashItem(item);
+        await appModelNoUpdate.resolveStashItem(entry.item);
     if (!mounted) {
       return;
     }
@@ -60,8 +73,8 @@ class _StashPageState extends BasePageState<StashPage> {
       context,
       MaterialPageRoute(
         builder: (context) => StashItemPage(
-          item: item,
-          mediaItem: widget.item,
+          item: entry.item,
+          mediaItem: entry.mediaItem,
           resolved: resolved,
         ),
       ),
@@ -126,7 +139,7 @@ class _StashPageState extends BasePageState<StashPage> {
         children: [
           Text(t.stash),
           Text(
-            widget.item.title,
+            widget.item?.title ?? t.stash_all_books,
             style: textTheme.bodySmall,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -151,7 +164,7 @@ class _StashPageState extends BasePageState<StashPage> {
           icon: const Icon(Icons.select_all),
           tooltip: t.stash_select_all,
           onPressed: () => setState(() {
-            _selected.addAll(_items.map((item) => item.id!));
+            _selected.addAll(_items.map((entry) => entry.item.id!));
           }),
         ),
         IconButton(
@@ -182,13 +195,21 @@ class _StashPageState extends BasePageState<StashPage> {
   }
 
   /// One stashed word: the term with its reading, and its meanings on one
-  /// line.
-  Widget buildTile(StashItem item) {
+  /// line, then its book's title when every book is shown.
+  Widget buildTile(BookStashItem entry) {
+    StashItem item = entry.item;
     bool isSelected = _selected.contains(item.id);
     bool showReading = item.reading.isNotEmpty && item.reading != item.term;
 
+    Widget definitions = Text(
+      item.definitions.join(' • '),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+
     return ListTile(
       selected: isSelected,
+      isThreeLine: widget.item == null,
       leading: _isSelecting
           ? Icon(isSelected ? Icons.check_box : Icons.check_box_outline_blank)
           : null,
@@ -197,12 +218,21 @@ class _StashPageState extends BasePageState<StashPage> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: Text(
-        item.definitions.join(' • '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      onTap: () => _isSelecting ? _toggle(item) : _open(item),
+      subtitle: widget.item != null
+          ? definitions
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                definitions,
+                Text(
+                  entry.mediaItem.overrideTitle ?? entry.mediaItem.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+      onTap: () => _isSelecting ? _toggle(item) : _open(entry),
       onLongPress: () => _toggle(item),
     );
   }

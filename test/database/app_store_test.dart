@@ -22,7 +22,12 @@ MediaItem _book(
   );
 }
 
-StashItem _stash(int mediaItemId, {String term = '漢字', int position = 10}) {
+StashItem _stash(
+  int mediaItemId, {
+  String term = '漢字',
+  int position = 10,
+  DateTime? dateAdded,
+}) {
   return StashItem(
     mediaItemId: mediaItemId,
     term: term,
@@ -33,7 +38,7 @@ StashItem _stash(int mediaItemId, {String term = '漢字', int position = 10}) {
     wordStart: 0,
     wordLength: 2,
     position: position,
-    dateAdded: DateTime(2026, 10, 14),
+    dateAdded: dateAdded ?? DateTime(2026, 10, 14),
   );
 }
 
@@ -180,6 +185,49 @@ void main() {
       await store.deleteStashItems([gone.id!]);
 
       expect(store.stashItems(book.id!).map((item) => item.term), ['残']);
+    });
+
+    test('allStashItems come oldest first across books, each with its book',
+        () async {
+      MediaItem other = _book('b.html?id=2', title: 'Other');
+      await store.putMediaItem(other);
+      await store.putStashItem(
+          _stash(book.id!, term: '新', dateAdded: DateTime(2026, 11, 3)));
+      await store.putStashItem(
+          _stash(other.id!, term: '古', dateAdded: DateTime(2026, 11, 2)));
+
+      List<BookStashItem> items = store.allStashItems();
+      expect(items.map((entry) => entry.item.term), ['古', '新']);
+      expect(items.map((entry) => entry.mediaItem.title), ['Other', 'Book']);
+    });
+
+    test('allStashItems keep a word stashed from two books twice', () async {
+      MediaItem other = _book('b.html?id=2', title: 'Other');
+      await store.putMediaItem(other);
+      await store.putStashItem(_stash(book.id!));
+      await store.putStashItem(_stash(other.id!));
+
+      expect(store.allStashItems().map((entry) => entry.mediaItem.id),
+          [book.id, other.id]);
+    });
+
+    test('allStashItems order items added together by id', () async {
+      await store.putStashItem(_stash(book.id!, term: '一'));
+      await store.putStashItem(_stash(book.id!, term: '二'));
+
+      expect(
+          store.allStashItems().map((entry) => entry.item.term), ['一', '二']);
+    });
+
+    test("allStashItems load the book's override title", () async {
+      await store.setMediaItemOverrideTitle(book.id!, 'Mine');
+      await store.putStashItem(_stash(book.id!));
+
+      expect(store.allStashItems().single.mediaItem.overrideTitle, 'Mine');
+    });
+
+    test('allStashItems is empty with no stash', () {
+      expect(store.allStashItems(), isEmpty);
     });
   });
   group('profiles', () {

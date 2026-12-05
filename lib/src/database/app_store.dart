@@ -135,6 +135,27 @@ class AppStore {
     );
   }
 
+  /// Every book's stash, oldest first, each item with its book.
+  List<BookStashItem> allStashItems() {
+    List<StashItem> items = _select(
+      db.stashItems.map,
+      'SELECT * FROM stash_item ORDER BY date_added, id',
+    );
+    Map<int, MediaItem> books = {
+      for (MediaItem book in _select(
+        db.mediaItems.map,
+        'SELECT * FROM media_item '
+        'WHERE id IN (SELECT media_item_id FROM stash_item)',
+      ))
+        book.id!: book,
+    };
+
+    return [
+      for (StashItem item in items)
+        (item: item, mediaItem: books[item.mediaItemId]!),
+    ];
+  }
+
   /// Save [item] and set its `id`. Returns false, saving nothing, when its
   /// book already has this word.
   Future<bool> putStashItem(StashItem item) async {

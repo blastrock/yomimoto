@@ -1830,6 +1830,9 @@ class AppModel with ChangeNotifier {
   List<StashItem> getStashItems(MediaItem mediaItem) =>
       _store.stashItems(mediaItem.id!);
 
+  /// Every book's stash, oldest first, each item with its book.
+  List<BookStashItem> getAllStashItems() => _store.allStashItems();
+
   /// Delete the stash items with these [ids].
   Future<void> deleteStashItems(List<int> ids) => _store.deleteStashItems(ids);
 

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:yuuna/dictionary.dart';
+import 'package:yuuna/media.dart';
 import 'package:yuuna/utils.dart';
 
 /// A word saved from a book while reading, with the sentence it was found
@@ -76,3 +77,6 @@ typedef ResolvedStashItem = ({
   DictionaryEntry? entry,
   bool found,
 });
+
+/// A stash item with the book it was stashed from.
+typedef BookStashItem = ({StashItem item, MediaItem mediaItem});

@@ -18,9 +18,9 @@ body {
   height: 100%;
   overflow: hidden;
   background: var(--background);
-  /* Pinch-zoom and panning stay; double-tap zoom goes, so taps are not
-   * delayed while the browser waits for a second one. */
-  touch-action: manipulation;
+  /* The page handles every gesture itself: the browser neither zooms nor
+   * pans. */
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
 

@@ -15,7 +15,7 @@ import {
 } from './mokuro-layout.js';
 
 /** Must equal MokuroBridge.protocolVersion in the app. */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 const params = new URLSearchParams(location.search);
 const debug = params.get('debug') === '1';
@@ -96,11 +96,9 @@ let anchor = 0;
 // one. Forgotten with the volume.
 let pairs = new Set();
 let shownPages = [];
-// The shown spread's pages and zoom, as one key: a change of either is a
-// redraw the app is told about.
+// The shown spread's pages, as one key: a change is a turn the app is told
+// about.
 let shownKey = '';
-// The zoom at which the shown spread's row is as wide as the screen.
-let shownWidthZoom = 1;
 let shownBlock;
 // Whether a render is under way, and whether another was asked for
 // meanwhile.
@@ -251,10 +249,9 @@ function positionLines(container) {
 
 /**
  * Lay the current spread out, fitted to the viewport, off the page. `decoded`
- * settles once its images are decoded, or have failed to. `widthZoom` is the
- * zoom at which the row is as wide as the screen; `zoom`, the one the app
- * shows it at: that one for a single page in landscape, fitted whole
- * otherwise. `left` and `top` are the row's offset at zoom 1.
+ * settles once its images are decoded, or have failed to. `box` is the row
+ * at zoom 1, in layout px; `fitWidth`, whether it opens at its width rather
+ * than fitted whole: a single page in landscape.
  */
 function buildSpread() {
   const pages = spreads[current];
@@ -266,11 +263,13 @@ function buildSpread() {
   const viewportWidth = document.documentElement.clientWidth;
   const viewportHeight = document.documentElement.clientHeight;
   const fit = Math.min(viewportWidth / totalWidth, viewportHeight / height);
-  const widthZoom = Math.max(1, viewportWidth / (totalWidth * fit));
-  // No more than the viewport's maximum-scale (index.html).
-  const zoom = pages.length === 1 && isLandscape() ? Math.min(5, widthZoom) : 1;
-  const left = (viewportWidth - totalWidth * fit) / 2;
-  const top = (viewportHeight - height * fit) / 2;
+  const box = {
+    left: (viewportWidth - totalWidth * fit) / 2,
+    top: (viewportHeight - height * fit) / 2,
+    width: totalWidth * fit,
+    height: height * fit,
+  };
+  const fitWidth = pages.length === 1 && isLandscape();
 
   const slots = pages.map((index) => {
     const data = volume.pages[index];
@@ -287,16 +286,16 @@ function buildSpread() {
   const decoded = Promise.allSettled(
     slots.map((slot) => slot.querySelector('img').decode())
   );
-  return { pages, slots, decoded, zoom, widthZoom, left, top };
+  return { pages, slots, decoded, box, fitWidth };
 }
 
 function spreadKey(spread) {
-  return `${spread.pages.join()}@${spread.zoom}`;
+  return spread.pages.join();
 }
 
 /**
- * Show the current spread. A different spread than the one shown, or the
- * same at another zoom, waits for the app's reply to `turn` first, so that
+ * Show the current spread. Different pages than the ones shown wait for
+ * the app's reply to `turn` first, so that
  * an e-ink panel can be readied for it: its images are decoded before, so
  * the frame drawn after the reply is the whole spread. A render asked for
  * meanwhile is folded into this one, without a second `turn`.
@@ -317,7 +316,7 @@ async function render() {
       const isTurn = spreadKey(spread) !== shownKey;
       if (isTurn && !turned && !renderAgain) {
         turned = true;
-        await send({ type: 'turn', zoom: spread.zoom });
+        await send({ type: 'turn' });
       }
     } while (renderAgain);
     showSlots(spread);
@@ -327,7 +326,7 @@ async function render() {
 }
 
 function showSlots(spread) {
-  const { pages, slots, zoom, left, top } = spread;
+  const { pages, slots } = spread;
   const container = document.getElementById('spread');
   hideBlock();
   container.replaceChildren(...slots);
@@ -338,15 +337,14 @@ function showSlots(spread) {
   preload(current + 1);
   preload(current - 1);
 
-  shownWidthZoom = spread.widthZoom;
   const key = spreadKey(spread);
   if (key !== shownKey) {
     shownKey = key;
     shownPages = pages;
-    // Once painted, so that the app can zoom and uncover the screen.
+    // Once painted, so that the app can uncover the screen.
     requestAnimationFrame(() =>
       requestAnimationFrame(() =>
-        send({ type: 'page', pages, count: volume.pages.length, zoom, left, top })
+        send({ type: 'page', pages, count: volume.pages.length })
       )
     );
   }
@@ -497,10 +495,6 @@ function onTouchEnd(event) {
   const dx = event.changedTouches[0].clientX - touchStart.x;
   const dy = event.changedTouches[0].clientY - touchStart.y;
   touchStart = undefined;
-  // Zoomed in past the row's width, a swipe pans.
-  if ((window.visualViewport?.scale ?? 1) > shownWidthZoom + 0.01) {
-    return;
-  }
   if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) {
     // Right to left: the next page is on the left, brought in by a swipe
     // towards the right.
@@ -567,13 +561,6 @@ async function togglePair() {
   relayout();
 }
 
-/** Resolves once the frames asked for so far are painted. */
-async function painted() {
-  await new Promise((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(resolve))
-  );
-}
-
 async function highlight({ start, length }) {
   if (!shownBlock) {
     return;
@@ -609,7 +596,6 @@ window.mokuroHost = {
   prevPage,
   goToPage,
   togglePair,
-  painted,
   highlight,
   clearSelection,
   clearOverlay,

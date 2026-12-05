@@ -55,16 +55,6 @@ class _ReaderMokuroSourcePageState
   /// Whether the bar is shown.
   bool _barShown = false;
 
-  /// Completed when the WebView reports a zoom change, while one is being
-  /// applied.
-  Completer<void>? _zoomChanged;
-
-  /// How far two zooms may be apart and still count as the same.
-  static const double _zoomTolerance = 0.01;
-
-  /// How long applying a zoom may wait for the WebView to report it.
-  static const Duration _zoomTimeout = Duration(milliseconds: 500);
-
   /// How long the white of the E-ink flash stays up before the page draws
   /// under it: long enough for the panel to show it.
   static const Duration _flashDuration = Duration(milliseconds: 300);
@@ -78,10 +68,6 @@ class _ReaderMokuroSourcePageState
 
   /// Hides the flash if no new spread is shown in time.
   Timer? _flashTimer;
-
-  /// Whether removing the flash is to be a full refresh of the panel: the
-  /// flash then hid a zoom being applied.
-  bool _refreshOnUncover = false;
 
   bool get _isPeeking => widget.peekPage != null;
 
@@ -289,10 +275,6 @@ class _ReaderMokuroSourcePageState
           onEnd: _onEnd,
         );
       },
-      onZoomScaleChanged: (controller, oldScale, newScale) {
-        _zoomChanged?.complete();
-        _zoomChanged = null;
-      },
       onLoadStop: (controller, uri) {
         Future.delayed(const Duration(seconds: 1), _focusNode.requestFocus);
       },
@@ -320,7 +302,7 @@ class _ReaderMokuroSourcePageState
     }
   }
 
-  Future<void> _onPage(MokuroPageEvent event) async {
+  void _onPage(MokuroPageEvent event) {
     if (isDictionaryShown) {
       clearDictionaryResult();
       mediaSource.clearCurrentSentence();
@@ -328,8 +310,6 @@ class _ReaderMokuroSourcePageState
     // The card image is the page of the last lookup: not one turned away
     // from.
     mediaSource.clearExtraData();
-    // The flash stays up while the zoom is applied.
-    _flashTimer?.cancel();
     setState(() => _shown = event);
 
     if (!_isPeeking) {
@@ -339,57 +319,18 @@ class _ReaderMokuroSourcePageState
       unawaited(appModel.updateMediaItem(item));
     }
 
-    await _applyZoom(event);
-    await _hideFlash();
-  }
-
-  /// Zoom the WebView to the zoom the pages ask for, undoing a zoom of the
-  /// user's, and put their top left at the screen's.
-  Future<void> _applyZoom(MokuroPageEvent event) async {
-    double scale = await _controller.getZoomScale() ?? 1;
-    if ((event.zoom - scale).abs() > _zoomTolerance) {
-      Completer<void> changed = Completer<void>();
-      _zoomChanged = changed;
-      // Relative to the current zoom. The plugin asserts a factor between
-      // 0.01 and 100; Android clamps the result to the page's scales.
-      await _controller.zoomBy(
-          zoomFactor: (event.zoom / scale).clamp(0.02, 99));
-      await changed.future.timeout(_zoomTimeout, onTimeout: () {});
-      _zoomChanged = null;
-    }
-    if (!mounted) {
-      return;
-    }
-
-    if (event.zoom > 1 + _zoomTolerance) {
-      ({int x, int y}) offset =
-          event.scrollOffset(MediaQuery.of(context).devicePixelRatio);
-      await _controller.scrollTo(x: offset.x, y: offset.y);
-    }
-
-    try {
-      await _bridge?.painted();
-    } on MokuroBridgeException catch (e) {
-      debugPrint('$e');
-    }
+    _hideFlash();
   }
 
   /// Ready an e-ink panel for the spread the page is about to draw, so that
   /// it drops the ghost of the previous one: the panel's own full refresh
   /// where it has one, otherwise a white flash the page then draws under.
-  /// A spread at another zoom is drawn at the old one first, so the flash
-  /// hides both, and comes down once the zoom is applied: with the panel's
-  /// full refresh where it has one.
-  Future<void> _onTurn(MokuroTurnEvent event) async {
+  Future<void> _onTurn() async {
     if (appModel.themeMode != AppThemeMode.eink) {
       return;
     }
 
-    double scale = await _controller.getZoomScale() ?? 1;
-    bool zooms = (event.zoom - scale).abs() > _zoomTolerance;
-    bool canRefresh = await EinkRefresh.instance.isAvailable;
-
-    if (canRefresh && !zooms) {
+    if (await EinkRefresh.instance.isAvailable) {
       try {
         await EinkRefresh.instance.refreshNextFrame();
         return;
@@ -401,41 +342,21 @@ class _ReaderMokuroSourcePageState
     if (!mounted) {
       return;
     }
-    _refreshOnUncover = canRefresh && zooms;
     setState(() => _flashShown = true);
-    if (_refreshOnUncover) {
-      // The refresh on uncovering clears the panel: the white need only be
-      // drawn.
-      await WidgetsBinding.instance.endOfFrame;
-    } else {
-      await Future.delayed(_flashDuration);
-    }
+    await Future.delayed(_flashDuration);
     if (!mounted) {
       return;
     }
     _flashTimer?.cancel();
-    _flashTimer = Timer(_flashTimeout, () => unawaited(_hideFlash()));
+    _flashTimer = Timer(_flashTimeout, _hideFlash);
   }
 
-  /// Uncover the screen after a flash, with a full refresh of the panel if
-  /// the flash hid a zoom.
-  Future<void> _hideFlash() async {
+  /// Uncover the screen after a flash.
+  void _hideFlash() {
     _flashTimer?.cancel();
     _flashTimer = null;
     if (!mounted || !_flashShown) {
       return;
-    }
-
-    if (_refreshOnUncover) {
-      _refreshOnUncover = false;
-      try {
-        await EinkRefresh.instance.refreshNextFrame();
-      } on PlatformException catch (e) {
-        debugPrint('E-ink refresh failed: $e');
-      }
-      if (!mounted) {
-        return;
-      }
     }
     setState(() => _flashShown = false);
   }

@@ -13,6 +13,15 @@ import {
   lineTransform,
   processLine,
 } from './mokuro-layout.js';
+import {
+  clampView,
+  defaultView,
+  doubleTapView,
+  edgesOnScreen,
+  panBy,
+  zoomAround,
+} from './view.js';
+import { createGestureRecognizer } from './gestures.js';
 
 /** Must equal MokuroBridge.protocolVersion in the app. */
 export const PROTOCOL_VERSION = 5;
@@ -99,6 +108,9 @@ let shownPages = [];
 // The shown spread's pages, as one key: a change is a turn the app is told
 // about.
 let shownKey = '';
+// The shown spread's row at zoom 1 and whether it opens at its width: what
+// its view is bounded by.
+let shownLayout;
 let shownBlock;
 // Whether a render is under way, and whether another was asked for
 // meanwhile.
@@ -326,10 +338,15 @@ async function render() {
 }
 
 function showSlots(spread) {
-  const { pages, slots } = spread;
+  const { pages, slots, box, fitWidth } = spread;
   const container = document.getElementById('spread');
   hideBlock();
+  stopMotion();
   container.replaceChildren(...slots);
+  const key = spreadKey(spread);
+  shownLayout = { key, box, fitWidth };
+  // Its own view, bounded anew: the layout may have changed since.
+  setView(currentView());
 
   requestAnimationFrame(() => positionLines(container));
   document.fonts.ready.then(() => positionLines(container));
@@ -337,7 +354,6 @@ function showSlots(spread) {
   preload(current + 1);
   preload(current - 1);
 
-  const key = spreadKey(spread);
   if (key !== shownKey) {
     shownKey = key;
     shownPages = pages;
@@ -370,6 +386,128 @@ function relayout() {
   spreads = pairPages(volume.pages.length, pairs);
   current = spreadOf(anchor);
   render();
+}
+
+/** A new orientation forgets every view; other resizes keep them. */
+function onResize() {
+  const landscape = isLandscape();
+  if (landscape !== layoutLandscape) {
+    layoutLandscape = landscape;
+    views.clear();
+  }
+  relayout();
+}
+
+// ---------------------------------------------------------------------------
+// Views
+
+// Each spread's view, by spread key, for the open volume: the only record
+// of its zoom and position. Showing a spread draws it from here, and every
+// gesture writes here.
+const views = new Map();
+// The orientation the views were made for.
+let layoutLandscape = false;
+// The running momentum or animation's frame request.
+let motion;
+
+function viewport() {
+  return {
+    width: document.documentElement.clientWidth,
+    height: document.documentElement.clientHeight,
+  };
+}
+
+function shownDefault() {
+  return defaultView(shownLayout.box, viewport(), shownLayout.fitWidth);
+}
+
+/** The shown spread's view: its own, or its default if it has none. */
+function currentView() {
+  return views.get(shownLayout.key) ?? shownDefault();
+}
+
+/** Bound [view], make it the shown spread's and draw it. */
+function setView(view) {
+  if (!shownLayout) {
+    return;
+  }
+  const bounded = clampView(view, shownLayout.box, viewport());
+  views.set(shownLayout.key, bounded);
+  document.getElementById('spread').style.transform =
+    `translate(${bounded.x}px, ${bounded.y}px) scale(${bounded.zoom})`;
+}
+
+/** While the spread moves it is drawn as one image, sharp again at rest. */
+function setMoving(moving) {
+  document.getElementById('spread').classList.toggle('moving', moving);
+}
+
+function stopMotion() {
+  if (motion !== undefined) {
+    cancelAnimationFrame(motion);
+    motion = undefined;
+  }
+  setMoving(false);
+}
+
+/** Carry a released pan on at ([vx], [vy]) px/ms, slowing down, until it
+ * is slow or stopped by the edges. */
+function fling(vx, vy) {
+  stopMotion();
+  if (Math.hypot(vx, vy) < 0.1) {
+    return;
+  }
+  setMoving(true);
+  let last = performance.now();
+  const step = (now) => {
+    const dt = Math.min(now - last, 50);
+    last = now;
+    const before = currentView();
+    setView(panBy(before, vx * dt, vy * dt, shownLayout.box, viewport()));
+    const after = currentView();
+    // An edge stops its axis.
+    if (after.x === before.x) {
+      vx = 0;
+    }
+    if (after.y === before.y) {
+      vy = 0;
+    }
+    const decay = Math.pow(0.995, dt);
+    vx *= decay;
+    vy *= decay;
+    if (Math.hypot(vx, vy) < 0.02) {
+      motion = undefined;
+      setMoving(false);
+      return;
+    }
+    motion = requestAnimationFrame(step);
+  };
+  motion = requestAnimationFrame(step);
+}
+
+/** Move to [target] over [duration] ms, easing out. */
+function animateTo(target, duration = 200) {
+  stopMotion();
+  setMoving(true);
+  const from = currentView();
+  const begin = performance.now();
+  const step = (now) => {
+    const progress = Math.min(1, (now - begin) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const along = (a, b) => a + (b - a) * eased;
+    setView({
+      zoom: along(from.zoom, target.zoom),
+      x: along(from.x, target.x),
+      y: along(from.y, target.y),
+    });
+    if (progress === 1) {
+      motion = undefined;
+      setMoving(false);
+      return;
+    }
+    motion = requestAnimationFrame(step);
+  };
+  motion = requestAnimationFrame(step);
 }
 
 // ---------------------------------------------------------------------------
@@ -427,83 +565,154 @@ function locate(block, offset, isEnd) {
 // ---------------------------------------------------------------------------
 // Input
 
-function screenPoint(event) {
-  const viewport = window.visualViewport;
-  const scale = viewport?.scale ?? 1;
-  return {
-    x: Math.round((event.clientX - (viewport?.offsetLeft ?? 0)) * scale),
-    y: Math.round((event.clientY - (viewport?.offsetTop ?? 0)) * scale),
-  };
+/** The text under (x, y): its block and the offset of the character in the
+ * block's text, if a character of a block is there. */
+function textAt(x, y) {
+  const element = document.elementFromPoint(x, y);
+  const block = element?.closest('.block');
+  if (!block) {
+    return undefined;
+  }
+  const caret = caretFromPoint(x, y);
+  const line = caret?.node.parentElement?.closest('.line');
+  if (!line || !block.contains(line)) {
+    return undefined;
+  }
+  const offset = Number(line.dataset.start) + caret.offset;
+  return offset < block.mokuro.text.length ? { block, offset } : undefined;
 }
 
-function onClick(event) {
-  const { x, y } = screenPoint(event);
-  const block = event.target instanceof Element ? event.target.closest('.block') : null;
-  const caret = block ? caretFromPoint(event.clientX, event.clientY) : undefined;
-  const line = caret?.node.parentElement?.closest('.line');
+/** The tap zones: the outer quarters of the screen, not the zoomed page. */
+function zoneOf(x) {
+  const width = document.documentElement.clientWidth;
+  if (x < width * 0.25) {
+    return 'next';
+  }
+  return x > width * 0.75 ? 'prev' : 'middle';
+}
 
-  if (block && line && block.contains(line)) {
-    const offset = Number(line.dataset.start) + caret.offset;
-    if (offset < block.mokuro.text.length) {
-      showBlock(block);
-      send({
-        type: 'tap',
-        text: block.mokuro.text,
-        offset,
-        page: block.mokuro.page,
-        x,
-        y,
-      });
-      return;
-    }
+function onTap({ x, y }) {
+  const point = { x: Math.round(x), y: Math.round(y) };
+  const hit = textAt(x, y);
+  if (hit) {
+    showBlock(hit.block);
+    send({
+      type: 'tap',
+      text: hit.block.mokuro.text,
+      offset: hit.offset,
+      page: hit.block.mokuro.page,
+      ...point,
+    });
+    return;
   }
 
   if (shownBlock) {
     hideBlock();
     window.getSelection()?.removeAllRanges();
-    send({ type: 'tap', text: '', offset: -1, page: -1, x, y });
+    send({ type: 'tap', text: '', offset: -1, page: -1, ...point });
     return;
   }
 
-  const width = document.documentElement.clientWidth;
-  const viewport = window.visualViewport;
-  // Zones are on the screen, not the zoomed page.
-  const screenX = viewport ? (event.clientX - viewport.offsetLeft) / viewport.width : event.clientX / width;
-  if (screenX < 0.25) {
-    nextPage();
-  } else if (screenX > 0.75) {
-    prevPage();
-  } else {
-    send({ type: 'menu' });
+  switch (zoneOf(x)) {
+    case 'next':
+      nextPage();
+      break;
+    case 'prev':
+      prevPage();
+      break;
+    default:
+      send({ type: 'menu' });
   }
 }
 
-let touchStart;
+// Which edges of the row were on screen when the finger went down: a swipe
+// turns the page only away from an edge that was already reached.
+let edgesAtDown = { left: true, right: true };
 
-function onTouchStart(event) {
-  touchStart =
-    event.touches.length === 1
-      ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
-      : undefined;
+function onDown() {
+  stopMotion();
+  if (shownLayout) {
+    edgesAtDown = edgesOnScreen(currentView(), shownLayout.box, viewport());
+  }
 }
 
-function onTouchEnd(event) {
-  if (!touchStart || event.changedTouches.length !== 1) {
-    touchStart = undefined;
+function onPan({ dx, dy }) {
+  if (!shownLayout) {
     return;
   }
-  const dx = event.changedTouches[0].clientX - touchStart.x;
-  const dy = event.changedTouches[0].clientY - touchStart.y;
-  touchStart = undefined;
+  setMoving(true);
+  setView(panBy(currentView(), dx, dy, shownLayout.box, viewport()));
+}
+
+function onPanEnd({ dx, dy, vx, vy }) {
+  setMoving(false);
   if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) {
     // Right to left: the next page is on the left, brought in by a swipe
     // towards the right.
-    if (dx > 0) {
+    if (dx > 0 && edgesAtDown.left) {
       nextPage();
-    } else {
+      return;
+    }
+    if (dx < 0 && edgesAtDown.right) {
       prevPage();
+      return;
     }
   }
+  if (shownLayout) {
+    fling(vx, vy);
+  }
+}
+
+function onPinch({ scale, cx, cy, dcx, dcy }) {
+  if (!shownLayout) {
+    return;
+  }
+  setMoving(true);
+  const view = currentView();
+  const box = shownLayout.box;
+  // Around where the fingers were, then along with them.
+  const zoomed = zoomAround(view, view.zoom * scale, cx - dcx, cy - dcy, box, viewport());
+  setView(panBy(zoomed, dcx, dcy, box, viewport()));
+}
+
+function onDoubleTap({ x, y }) {
+  if (!shownLayout) {
+    return;
+  }
+  animateTo(
+    doubleTapView(currentView(), shownDefault(), x, y, shownLayout.box, viewport())
+  );
+}
+
+function onDragZoom({ factor, x, y }) {
+  if (!shownLayout) {
+    return;
+  }
+  setMoving(true);
+  const view = currentView();
+  setView(zoomAround(view, view.zoom * factor, x, y, shownLayout.box, viewport()));
+}
+
+const recognizer = createGestureRecognizer({
+  zoneOf,
+  isText: (x, y) => textAt(x, y) !== undefined,
+  schedule: (fn, ms) => {
+    const timer = setTimeout(fn, ms);
+    return () => clearTimeout(timer);
+  },
+  onDown,
+  onTap,
+  onDoubleTap,
+  onPan,
+  onPanEnd,
+  onPinch,
+  onPinchEnd: () => setMoving(false),
+  onDragZoom,
+  onDragZoomEnd: () => setMoving(false),
+});
+
+function pointerOf(event) {
+  return { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp };
 }
 
 function onSelectionChange() {
@@ -616,11 +825,13 @@ async function start() {
   anchor = page;
   render();
 
-  document.addEventListener('click', onClick);
-  document.addEventListener('touchstart', onTouchStart, { passive: true });
-  document.addEventListener('touchend', onTouchEnd, { passive: true });
+  layoutLandscape = isLandscape();
+  document.addEventListener('pointerdown', (e) => recognizer.down(pointerOf(e)));
+  document.addEventListener('pointermove', (e) => recognizer.move(pointerOf(e)));
+  document.addEventListener('pointerup', (e) => recognizer.up(pointerOf(e)));
+  document.addEventListener('pointercancel', (e) => recognizer.cancel(pointerOf(e)));
   document.addEventListener('selectionchange', onSelectionChange);
-  window.addEventListener('resize', relayout);
+  window.addEventListener('resize', onResize);
 }
 
 start().catch((error) => console.error('mokuro reader:', error));

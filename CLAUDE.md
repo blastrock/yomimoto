@@ -326,8 +326,20 @@ edit it**. Access is the global `t` (exported via `utils.dart`), e.g.
   shown with the next one (`togglePair`; marks are the page's memory, for
   the open volume only, and a new pair drops the one it overlaps). The
   layout is always the spread fitted whole. WebView zoom is off
-  (`user-scalable=no`, `touch-action: none`): the page handles every
-  gesture itself, and the app applies no zoom.
+  (`user-scalable=no`, `touch-action: none`, and `body` clips rather than
+  scrolls): the page handles every gesture itself, and the app applies no
+  zoom. `gestures.js` turns pointer events into intents and `view.js`
+  bounds the view (one CSS transform on `#spread`: zoom 1 is fitted whole,
+  5 the limit; no blank space beyond the row's edges, centred where it
+  fits); both are DOM-free and tested with `node:test`. A spread opens
+  fitted whole, a single page in landscape at its width, top first.
+  `views`, keyed by the spread's pages, keeps each spread's view for the
+  open volume and is emptied when the orientation changes. Taps on text and
+  in the tap zones (outer quarters) act at once; only the middle half waits
+  for a double-tap (zoom 2.5× the default, or back to it) or a
+  double-tap-and-drag zoom. A swipe turns the page when the row was already
+  at that edge as the finger went down; turns happen on release, without a
+  slide.
 
   Before drawing different pages, the page decodes their images, sends
   `turn` and waits for the app's reply; it sends `page` once the spread is

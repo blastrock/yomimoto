@@ -65,6 +65,24 @@ class TtuBook {
   final String title;
 }
 
+/// What an `importBooks` command did, by title, in the order picked.
+class TtuImportResult {
+  /// Create the result from its wire form.
+  TtuImportResult.fromJson(Map<String, dynamic> json)
+      : imported = _titles(json['imported']),
+        skipped = _titles(json['skipped']);
+
+  static List<String> _titles(dynamic raw) =>
+      raw is List ? raw.whereType<String>().toList() : [];
+
+  /// The books handed to ttu's importer.
+  final List<String> imported;
+
+  /// The books left alone because their title was already in the library,
+  /// or earlier in the same import.
+  final List<String> skipped;
+}
+
 /// A bridge command failed on the web side or timed out.
 class TtuBridgeException implements Exception {
   /// Create the exception.
@@ -101,7 +119,7 @@ class TtuBridge {
   }
 
   /// Must equal `PROTOCOL_VERSION` in ebook-reader-lite's `host-bridge.ts`.
-  static const int protocolVersion = 5;
+  static const int protocolVersion = 6;
 
   /// Timeout applied to every command.
   static const Duration commandTimeout = Duration(seconds: 10);
@@ -214,9 +232,15 @@ class TtuBridge {
   Future<String?> getCover(int id) async =>
       await _call('getCover', args: {'id': id}) as String?;
 
-  /// Import the files at [urls] (served to the WebView) with ttu's importer.
-  Future<void> importBooks(List<String> urls, {required Duration timeout}) =>
-      _call('importBooks', args: {'urls': urls}, timeout: timeout);
+  /// Import the files at [urls] (served to the WebView) with ttu's importer,
+  /// skipping books whose title is already in the library.
+  Future<TtuImportResult> importBooks(List<String> urls,
+      {required Duration timeout}) async {
+    Object? raw =
+        await _call('importBooks', args: {'urls': urls}, timeout: timeout);
+    return TtuImportResult.fromJson(
+        raw is Map ? Map<String, dynamic>.from(raw) : {});
+  }
 
   /// Delete book [id] and its bookmark from ttu's library.
   Future<void> deleteBook(int id) => _call('deleteBook', args: {'id': id});

@@ -9,7 +9,7 @@ void main() {
         'route': '/b.html',
       });
 
-      expect(TtuBridge.protocolVersion, 5);
+      expect(TtuBridge.protocolVersion, 6);
       expect(event.isCompatible, isTrue);
       expect(event.route, '/b.html');
     });
@@ -111,6 +111,25 @@ void main() {
 
     test('defaults a missing title to empty', () {
       expect(TtuBook.fromJson({'id': 7}).title, '');
+    });
+  });
+
+  group('TtuImportResult', () {
+    test('reads imported and skipped titles', () {
+      TtuImportResult result = TtuImportResult.fromJson({
+        'imported': ['新しい本'],
+        'skipped': ['試験の本', '重複の本'],
+      });
+
+      expect(result.imported, ['新しい本']);
+      expect(result.skipped, ['試験の本', '重複の本']);
+    });
+
+    test('defaults missing lists to empty', () {
+      TtuImportResult result = TtuImportResult.fromJson({});
+
+      expect(result.imported, isEmpty);
+      expect(result.skipped, isEmpty);
     });
   });
 }

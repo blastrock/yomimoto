@@ -208,6 +208,8 @@
     "stash_unavailable": "Open a book to stash words",
     "explain_unavailable": "Open a book to explain its sentences",
     "stash_jump": "Jump to word",
+    "stash_open_dictionary": "Open in dictionary",
+    "stash_added_on": "Added on $date",
     "stash_all_dictionaries": "All dictionaries",
     "stash_entry_missing": "This dictionary entry is no longer installed",
     "stash_delete_one": "Delete this stashed word?",

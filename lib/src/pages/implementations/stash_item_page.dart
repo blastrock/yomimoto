@@ -5,8 +5,9 @@ import 'package:yuuna/media.dart';
 import 'package:yuuna/pages.dart';
 import 'package:yuuna/utils.dart';
 
-/// Everything stored for one stashed word, with the actions to see it in the
-/// book and to make a card from it.
+/// Everything stored for one stashed word. Its app bar opens the word in the
+/// dictionary and exports a card; its menu jumps to the word in the book,
+/// opens the card creator and deletes the word.
 class StashItemPage extends BasePage {
   /// Create the page for [item], stashed from [mediaItem].
   const StashItemPage({
@@ -100,6 +101,11 @@ class _StashItemPageState extends BasePageState<StashItemPage> {
     _refreshDuplicateColour();
   }
 
+  Future<void> _openDictionary() async {
+    await appModelNoUpdate.openRecursiveDictionarySearch(searchTerm: item.term);
+    _refreshDuplicateColour();
+  }
+
   void _refreshDuplicateColour() {
     if (!mounted) {
       return;
@@ -151,19 +157,65 @@ class _StashItemPageState extends BasePageState<StashItemPage> {
         title: Text(item.term),
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: t.dialog_delete,
-            onPressed: _delete,
+            icon: const Icon(Icons.auto_stories_outlined),
+            tooltip: t.stash_open_dictionary,
+            onPressed: _openDictionary,
           ),
+          FutureBuilder<Color?>(
+            future: _duplicateColour,
+            builder: (context, snapshot) => IconButton(
+              icon: Icon(_instantExport.icon, color: snapshot.data),
+              tooltip: _instantExport.label,
+              onPressed: _export,
+            ),
+          ),
+          buildMenu(),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(child: buildDetails()),
-            buildActions(),
-          ],
+      body: SafeArea(child: buildDetails()),
+    );
+  }
+
+  /// Jump to word, Card Creator and Delete.
+  Widget buildMenu() {
+    return PopupMenuButton<VoidCallback>(
+      icon: const Icon(Icons.more_vert),
+      tooltip: t.show_options,
+      onSelected: (action) => action(),
+      itemBuilder: (context) => [
+        buildMenuItem(
+          icon: Icons.menu_book,
+          label: t.stash_jump,
+          action: _jump,
         ),
+        buildMenuItem(
+          icon: _cardCreator.icon,
+          label: _cardCreator.label,
+          action: _openCreator,
+        ),
+        buildMenuItem(
+          icon: Icons.delete_outline,
+          label: t.options_delete,
+          action: _delete,
+        ),
+      ],
+    );
+  }
+
+  /// An item of [buildMenu].
+  PopupMenuItem<VoidCallback> buildMenuItem({
+    required IconData icon,
+    required String label,
+    required VoidCallback action,
+  }) {
+    return PopupMenuItem<VoidCallback>(
+      value: action,
+      child: Row(
+        children: [
+          Icon(icon),
+          const SizedBox(width: Spacing.normal),
+          Text(label),
+        ],
       ),
     );
   }
@@ -173,6 +225,15 @@ class _StashItemPageState extends BasePageState<StashItemPage> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Text(
+          t.stash_added_on(
+            date: intl.DateFormat.yMMMd().add_Hm().format(item.dateAdded),
+          ),
+          style: textTheme.bodySmall?.copyWith(
+            color: theme.unselectedWidgetColor,
+          ),
+        ),
+        const SizedBox(height: Spacing.small),
         SelectableText(item.term, style: textTheme.headlineMedium),
         if (item.reading.isNotEmpty && item.reading != item.term)
           SelectableText(item.reading, style: textTheme.titleMedium),
@@ -189,7 +250,7 @@ class _StashItemPageState extends BasePageState<StashItemPage> {
         for (String definition in item.definitions)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: SelectableText('• $definition'),
+            child: SelectableText(definition),
           ),
         if (!_resolved.found) ...[
           const SizedBox(height: Spacing.normal),
@@ -206,13 +267,6 @@ class _StashItemPageState extends BasePageState<StashItemPage> {
             ],
           ),
         ],
-        const SizedBox(height: Spacing.normal),
-        Text(
-          intl.DateFormat.yMMMd().add_Hm().format(item.dateAdded),
-          style: textTheme.bodySmall?.copyWith(
-            color: theme.unselectedWidgetColor,
-          ),
-        ),
       ],
     );
   }
@@ -237,39 +291,6 @@ class _StashItemPageState extends BasePageState<StashItemPage> {
             ),
           ),
           TextSpan(text: selection.textAfter),
-        ],
-      ),
-    );
-  }
-
-  /// Jump, Instant Export and Card Creator.
-  Widget buildActions() {
-    return Padding(
-      padding: const EdgeInsets.all(8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          TextButton.icon(
-            icon: const Icon(Icons.menu_book),
-            label: Text(t.stash_jump),
-            onPressed: _jump,
-          ),
-          FutureBuilder<Color?>(
-            future: _duplicateColour,
-            builder: (context, snapshot) => IconButton(
-              icon: Icon(_instantExport.icon, color: snapshot.data),
-              tooltip: _instantExport.label,
-              onPressed: _export,
-            ),
-          ),
-          FutureBuilder<Color?>(
-            future: _duplicateColour,
-            builder: (context, snapshot) => IconButton(
-              icon: Icon(_cardCreator.icon, color: snapshot.data),
-              tooltip: _cardCreator.label,
-              onPressed: _openCreator,
-            ),
-          ),
         ],
       ),
     );

@@ -24,6 +24,7 @@ class _HomePageState extends BasePageState<HomePage>
     with WidgetsBindingObserver {
   late final List<Widget> tabBodies;
   late final List<BottomNavigationBarItem> navBarItems;
+  late final PageController _pageController;
 
   String get appName => appModel.packageInfo.appName;
   String get appVersion => appModel.packageInfo.version;
@@ -40,8 +41,8 @@ class _HomePageState extends BasePageState<HomePage>
     /// Populate and define the tabs and their respective content bodies based
     /// on the home tabs specified and ordered by [AppModel]. As [ref.watch]
     /// cannot be used here, [ref.read] is used instead, via [appModelNoUpdate].
-    tabBodies = List.unmodifiable(
-        appModelNoUpdate.tabs.values.map((homeTab) => homeTab.home));
+    tabBodies = List.unmodifiable(appModelNoUpdate.tabs.values
+        .map((homeTab) => _KeepAlive(child: homeTab.home)));
     navBarItems = List.unmodifiable(
       appModelNoUpdate.tabs.values.map(
         (homeTab) => BottomNavigationBarItem(
@@ -50,6 +51,11 @@ class _HomePageState extends BasePageState<HomePage>
           label: t[homeTab.uniqueKey],
         ),
       ),
+    );
+
+    _pageController = PageController(
+      initialPage:
+          appModelNoUpdate.preferences.get(Preferences.currentHomeTabIndex),
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -62,6 +68,7 @@ class _HomePageState extends BasePageState<HomePage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -104,8 +111,9 @@ class _HomePageState extends BasePageState<HomePage>
   }
 
   Widget buildBody() {
-    return IndexedStack(
-      index: currentHomeTabIndex,
+    return PageView(
+      controller: _pageController,
+      onPageChanged: onPageChanged,
       children: tabBodies,
     );
   }
@@ -140,13 +148,25 @@ class _HomePageState extends BasePageState<HomePage>
         }
       }
     } else {
-      await appModel.preferences.set(Preferences.currentHomeTabIndex, index);
-      setState(() {});
+      await _pageController.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
 
-      if (homeTab is DictionaryTab && appModel.shouldRefreshTabs) {
-        appModel.shouldRefreshTabs = false;
-        homeTab.refreshTab();
-      }
+  /// Makes the tab at [index] the current one, whether it was reached by a
+  /// swipe or by a tap on the bottom bar.
+  Future<void> onPageChanged(int index) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await appModel.preferences.set(Preferences.currentHomeTabIndex, index);
+    setState(() {});
+
+    HomeTab homeTab = appModelNoUpdate.tabs.values.toList()[index];
+    if (homeTab is DictionaryTab && appModel.shouldRefreshTabs) {
+      appModel.shouldRefreshTabs = false;
+      homeTab.refreshTab();
     }
   }
 
@@ -222,5 +242,28 @@ class _HomePageState extends BasePageState<HomePage>
         ),
       ),
     );
+  }
+}
+
+/// Keeps a home tab's body alive while another tab is shown, so it keeps its
+/// state, scroll position included.
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

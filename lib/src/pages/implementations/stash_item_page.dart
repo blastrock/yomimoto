@@ -157,7 +157,7 @@ class _StashItemPageState extends BasePageState<StashItemPage> {
         title: Text(item.term),
         actions: [
           IconButton(
-            icon: const Icon(Icons.auto_stories_outlined),
+            icon: const Icon(Icons.format_list_numbered),
             tooltip: t.stash_open_dictionary,
             onPressed: _openDictionary,
           ),
@@ -184,7 +184,7 @@ class _StashItemPageState extends BasePageState<StashItemPage> {
       onSelected: (action) => action(),
       itemBuilder: (context) => [
         buildMenuItem(
-          icon: Icons.menu_book,
+          icon: Icons.auto_stories_outlined,
           label: t.stash_jump,
           action: _jump,
         ),

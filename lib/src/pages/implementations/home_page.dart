@@ -131,7 +131,9 @@ class _HomePageState extends BasePageState<HomePage>
 
   Future<void> switchTab(int index) async {
     HomeTab homeTab = appModelNoUpdate.tabs.values.toList()[index];
-    if (index == currentHomeTabIndex) {
+    /// During a slide the current tab is the one passed halfway, which may
+    /// not be the one the slide stops at: only a settled tab is re-tapped.
+    if (_pageController.page == index.toDouble()) {
       if (homeTab is DictionaryTab) {
         homeTab.searchBarController.close();
       }

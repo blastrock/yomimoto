@@ -27,8 +27,8 @@ class ReaderMokuroSource extends ReaderMediaSource {
           uniqueKey: 'reader_mokuro',
           sourceName: 'Mokuro',
           description: 'Read manga volumes processed by mokuro.',
-          icon: Icons.photo_album,
-          outlinedIcon: Icons.photo_album_outlined,
+          icon: AppIcons.manga,
+          outlinedIcon: AppIcons.mangaOutlined,
           implementsHistory: false,
           overridesAutoImage: true,
         );

@@ -9,8 +9,8 @@ class DictionaryTab extends HomeTab {
   DictionaryTab._privateConstructor()
       : super(
           uniqueKey: 'dictionary',
-          icon: Icons.auto_stories_rounded,
-          outlinedIcon: Icons.auto_stories_outlined,
+          icon: AppIcons.dictionary,
+          outlinedIcon: AppIcons.dictionaryOutlined,
         );
 
   /// Get the singleton instance of this home tab.

@@ -222,6 +222,12 @@ and destructive actions. `AppColors` names app-specific colours, each defined
 from a scheme role; only the dictionary chips and `ttu` still hold literal
 colours. Do not write colour literals in widgets.
 
+`AppIcons` (`lib/src/utils/misc/app_icons.dart`) defines the icon of every
+thing shown in more than one place: novels, manga, the dictionary, the
+stash, the card creator, card export, settings. Use it rather than the
+`Icons` constant; icons of generic actions (delete, edit, search) stay
+literals.
+
 The E-ink theme borders windows, text buttons and the dictionary's quick
 actions; other buttons have no border in it, deliberately.
 

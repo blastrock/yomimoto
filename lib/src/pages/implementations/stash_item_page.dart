@@ -157,7 +157,7 @@ class _StashItemPageState extends BasePageState<StashItemPage> {
         title: Text(item.term),
         actions: [
           IconButton(
-            icon: const Icon(Icons.format_list_numbered),
+            icon: const Icon(AppIcons.dictionary),
             tooltip: t.stash_open_dictionary,
             onPressed: _openDictionary,
           ),

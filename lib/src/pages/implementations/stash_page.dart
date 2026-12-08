@@ -180,7 +180,7 @@ class _StashPageState extends BasePageState<StashPage> {
   Widget buildPlaceholder() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.bookmark_border,
+        icon: AppIcons.stashOutlined,
         message: t.stash_empty,
       ),
     );

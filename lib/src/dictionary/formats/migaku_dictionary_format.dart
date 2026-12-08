@@ -4,13 +4,12 @@ import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqlite3/sqlite3.dart' show Database;
 
 import 'package:yuuna/database.dart';
 import 'package:yuuna/dictionary.dart';
-import 'package:yuuna/i18n/strings.g.dart';
+import 'package:yuuna/utils.dart';
 
 /// A dictionary format for archives following the ABBYY Lingvo or DSL format
 /// compatible with GoldenDict.
@@ -24,7 +23,7 @@ class MigakuFormat extends DictionaryFormat {
       : super(
           uniqueKey: 'migaku',
           name: 'Migaku Dictionary',
-          icon: Icons.auto_stories_rounded,
+          icon: AppIcons.dictionary,
           allowedExtensions: const ['zip'],
           fileType: FileType.any,
           prepareDirectory: prepareDirectoryMigakuFormat,

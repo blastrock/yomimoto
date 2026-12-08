@@ -22,8 +22,8 @@ class ReaderTtuSource extends ReaderMediaSource {
           sourceName: 'ッツ Ebook Reader',
           description: 'Read EPUBs and mine sentences via an embedded web'
               ' reader.',
-          icon: Icons.library_books,
-          outlinedIcon: Icons.library_books_outlined,
+          icon: AppIcons.novels,
+          outlinedIcon: AppIcons.novelsOutlined,
           implementsHistory: false,
         );
 
@@ -411,7 +411,7 @@ class ReaderTtuSource extends ReaderMediaSource {
     return JidoujishoIconButton(
       size: Theme.of(context).textTheme.titleLarge?.fontSize,
       tooltip: t.settings,
-      icon: Icons.settings,
+      icon: AppIcons.readerSettings,
       onTap: () {
         appModel.openMedia(
           ref: ref,

@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 import 'package:path/path.dart' as path;
@@ -26,7 +25,7 @@ class YomichanFormat extends DictionaryFormat {
       : super(
           uniqueKey: 'yomichan',
           name: 'Yomichan Dictionary',
-          icon: Icons.auto_stories_rounded,
+          icon: AppIcons.dictionary,
           allowedExtensions: const ['zip'],
           fileType: FileType.custom,
           prepareDirectory: prepareDirectoryYomichanFormat,

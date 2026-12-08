@@ -299,7 +299,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.note_add,
+                AppIcons.exportCard,
                 size: textTheme.titleSmall?.fontSize,
                 color: isExportable ? activeTextColor : inactiveTextColor,
               ),

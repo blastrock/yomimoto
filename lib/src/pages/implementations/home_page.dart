@@ -215,7 +215,7 @@ class _HomePageState extends BasePageState<HomePage>
   Widget buildStashButton() {
     return JidoujishoIconButton(
       tooltip: t.stash,
-      icon: Icons.bookmarks_outlined,
+      icon: AppIcons.stashOutlined,
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (context) => const StashPage(),
@@ -227,7 +227,7 @@ class _HomePageState extends BasePageState<HomePage>
   Widget buildCreatorButton() {
     return JidoujishoIconButton(
       tooltip: t.card_creator,
-      icon: Icons.note_add_outlined,
+      icon: AppIcons.cardCreatorOutlined,
       onTap: () => appModel.openCreator(
         ref: ref,
       ),
@@ -237,7 +237,7 @@ class _HomePageState extends BasePageState<HomePage>
   Widget buildSettingsButton() {
     return JidoujishoIconButton(
       tooltip: t.settings,
-      icon: Icons.settings_outlined,
+      icon: AppIcons.appSettings,
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (context) => const SettingsPage(),

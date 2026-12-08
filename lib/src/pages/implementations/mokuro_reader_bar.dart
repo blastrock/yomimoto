@@ -116,8 +116,8 @@ class _MokuroReaderBarState extends State<MokuroReaderBar> {
               onPressed: widget.onPrevious,
             ),
             IconButton(
-              icon: const Icon(Icons.auto_stories_outlined),
-              selectedIcon: const Icon(Icons.auto_stories),
+              icon: const Icon(Icons.import_contacts_outlined),
+              selectedIcon: const Icon(Icons.import_contacts),
               isSelected: isPair,
               tooltip: isPair ? t.manga_unpair : t.manga_pair,
               onPressed: isPair || widget.lastShown < last

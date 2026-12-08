@@ -203,7 +203,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
     return JidoujishoIconButton(
       size: textTheme.titleLarge?.fontSize,
       tooltip: t.dictionaries,
-      icon: Icons.auto_stories,
+      icon: AppIcons.dictionary,
       onTap: appModel.showDictionaryMenu,
     );
   }

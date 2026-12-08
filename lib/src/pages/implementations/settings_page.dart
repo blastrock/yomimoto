@@ -108,7 +108,7 @@ class _SettingsPageState extends BasePageState<SettingsPage> {
               ),
               buildHeader(t.dictionaries),
               buildAction(
-                icon: Icons.auto_stories_rounded,
+                icon: AppIcons.dictionary,
                 label: t.options_dictionaries,
                 onTap: appModel.showDictionaryMenu,
               ),

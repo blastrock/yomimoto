@@ -189,7 +189,7 @@ class _RecursiveDictionaryPageState
     return JidoujishoIconButton(
       size: Theme.of(context).textTheme.titleLarge?.fontSize,
       tooltip: t.card_creator,
-      icon: Icons.note_add,
+      icon: AppIcons.cardCreator,
       onTap: () {
         appModel.openCreator(
           ref: ref,
@@ -316,7 +316,7 @@ class _RecursiveDictionaryPageState
   Widget buildImportDictionariesPlaceholderMessage() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.auto_stories_rounded,
+        icon: AppIcons.dictionary,
         message: t.dictionaries_menu_empty,
       ),
     );

@@ -122,3 +122,9 @@ body {
   color: var(--overlay-text);
   background: rgba(128, 128, 255, 0.45);
 }
+
+/* In a rule of its own: in a selector list, a WebView that does not know
+ * ::highlight() would drop the whole rule. */
+.block ::highlight(mokuro-host-lookup) {
+  background-color: rgba(128, 128, 255, 0.45);
+}

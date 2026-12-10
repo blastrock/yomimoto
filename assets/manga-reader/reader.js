@@ -522,8 +522,17 @@ function showBlock(block) {
 }
 
 function hideBlock() {
+  clearHighlight();
   shownBlock?.classList.remove('shown');
   shownBlock = undefined;
+}
+
+/** Name of the looked-up word's highlight, coloured by reader.css. */
+const HIGHLIGHT_NAME = 'mokuro-host-lookup';
+
+/** A WebView older than 105 has no `CSS.highlights` and shows none. */
+function clearHighlight() {
+  CSS.highlights?.delete(HIGHLIGHT_NAME);
 }
 
 /** The text node and offset of the character under (x, y), if any. */
@@ -594,6 +603,7 @@ function onTap({ x, y }) {
   const point = { x: Math.round(x), y: Math.round(y) };
   const hit = textAt(x, y);
   if (hit) {
+    window.getSelection()?.removeAllRanges();
     showBlock(hit.block);
     send({
       type: 'tap',
@@ -779,6 +789,8 @@ async function togglePair() {
   relayout();
 }
 
+/** Highlight part of the shown block's text. It is not selected: Android keeps
+ * the taps made inside a selection for itself. */
 async function highlight({ start, length }) {
   if (!shownBlock) {
     return;
@@ -791,12 +803,11 @@ async function highlight({ start, length }) {
   const range = new Range();
   range.setStart(from.node, from.offset);
   range.setEnd(to.node, to.offset);
-  const selection = window.getSelection();
-  selection?.removeAllRanges();
-  selection?.addRange(range);
+  CSS.highlights?.set(HIGHLIGHT_NAME, new Highlight(range));
 }
 
 async function clearSelection() {
+  clearHighlight();
   window.getSelection()?.removeAllRanges();
 }
 

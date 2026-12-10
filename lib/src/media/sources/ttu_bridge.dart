@@ -191,7 +191,8 @@ class TtuBridge {
   /// Turn to the previous page.
   Future<void> prevPage() => _call('prevPage');
 
-  /// Select [length] characters from [start] in the last tapped paragraph.
+  /// Highlight [length] characters from [start] in the last tapped paragraph,
+  /// without selecting them.
   Future<void> highlight({required int start, required int length}) =>
       _call('highlight', args: {'start': start, 'length': length});
 
@@ -199,7 +200,7 @@ class TtuBridge {
   Future<void> setTheme(TtuColours colours) =>
       _call('setTheme', args: colours.toJson());
 
-  /// Remove any selection in the reader.
+  /// Remove the highlight and any selection in the reader.
   Future<void> clearSelection() => _call('clearSelection');
 
   /// The current selection with furigana removed, trimmed.

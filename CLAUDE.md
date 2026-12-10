@@ -317,8 +317,6 @@ edit it**. Access is the global `t` (exported via `utils.dart`), e.g.
     that no native view has focus, so keys sent with `adb shell input
     keyevent` right after opening a book change the system volume instead.
     Tap the page first when testing on an emulator.
-  - Tapping another word while one is highlighted starts a new lookup: the
-    tap's mousedown clears the selection before `click` fires.
 - **manga** — reads volumes processed by mokuro: page images and a `.mokuro`
   file (per-page OCR text blocks with their boxes and line quads). Nothing of
   mokuro or mokuro-reader runs in the app. `assets/manga-reader/` is our own
@@ -389,6 +387,12 @@ edit it**. Access is the global `t` (exported via `utils.dart`), e.g.
   console, commands callable as `await mokuroHost.<command>({...})`): serve
   a directory holding `manga/` (the assets) and `volume/` (a `volume.mokuro`
   and its `images/`) with `python3 -m http.server`.
+
+In both readers the tapped word is marked with a CSS custom highlight
+(`CSS.highlights`, WebView 105 or later; older ones show none), never a
+selection: Android keeps the taps made inside a selection for itself, so
+another character of the word could not be looked up. Only a long press
+selects. The `clearSelection` command removes both.
 
 Both hand selected text to `AppModel.openRecursiveDictionarySearch` — that path,
 selection → lookup → card creation, is the app's core interaction. Treat it as

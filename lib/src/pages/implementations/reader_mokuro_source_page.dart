@@ -35,7 +35,6 @@ class _ReaderMokuroSourcePageState
   /// The media source pertaining to this page.
   ReaderMokuroSource get mediaSource => ReaderMokuroSource.instance;
   bool _controllerInitialised = false;
-  late InAppWebViewController _controller;
   MokuroBridge? _bridge;
 
   late final Directory _volumeDirectory =
@@ -263,7 +262,6 @@ class _ReaderMokuroSourcePageState
       contextMenu: contextMenu,
       onConsoleMessage: onConsoleMessage,
       onWebViewCreated: (controller) {
-        _controller = controller;
         _controllerInitialised = true;
         _bridge = MokuroBridge(
           controller: controller,
@@ -424,7 +422,7 @@ class _ReaderMokuroSourcePageState
       );
 
       if (mediaSource.highlightOnTap) {
-        await _highlight(start: start, length: length);
+        await _bridge?.highlight(start: start, length: length);
       }
 
       await searchDictionaryResult(
@@ -437,7 +435,7 @@ class _ReaderMokuroSourcePageState
       );
 
       if (mediaSource.highlightOnTap) {
-        await _highlight(start: start, length: length);
+        await _bridge?.highlight(start: start, length: length);
 
         if (!dictionaryPopupShown) {
           await _bridge?.clearSelection();
@@ -456,18 +454,6 @@ class _ReaderMokuroSourcePageState
     } catch (e) {
       clearDictionaryResult();
     }
-  }
-
-  /// Select text without the native selection menu flashing up.
-  Future<void> _highlight({required int start, required int length}) async {
-    MokuroBridge? bridge = _bridge;
-    if (bridge == null) {
-      return;
-    }
-
-    await _controller.setContextMenu(emptyContextMenu);
-    await bridge.highlight(start: start, length: length);
-    await _controller.setContextMenu(contextMenu);
   }
 
   /// Volume up is "next page" unless inverted, as in the novel reader.
@@ -496,15 +482,6 @@ class _ReaderMokuroSourcePageState
           shareMenuItem(),
           creatorMenuItem(),
         ],
-      );
-
-  /// Get the default context menu for sources that make use of embedded web
-  /// views.
-  ContextMenu get emptyContextMenu => ContextMenu(
-        settings: ContextMenuSettings(
-          hideDefaultSystemContextMenuItems: true,
-        ),
-        menuItems: [],
       );
 
   ContextMenuItem searchMenuItem() {

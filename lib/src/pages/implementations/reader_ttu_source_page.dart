@@ -328,7 +328,7 @@ class _ReaderTtuSourcePageState extends BaseSourcePageState<ReaderTtuSourcePage>
       );
 
       if (mediaSource.highlightOnTap) {
-        await _highlight(start: start, length: length);
+        await _bridge?.highlight(start: start, length: length);
       }
 
       await searchDictionaryResult(
@@ -341,7 +341,7 @@ class _ReaderTtuSourcePageState extends BaseSourcePageState<ReaderTtuSourcePage>
       );
 
       if (mediaSource.highlightOnTap) {
-        await _highlight(start: start, length: length);
+        await _bridge?.highlight(start: start, length: length);
 
         if (!dictionaryPopupShown) {
           await unselectWebViewTextSelection(_controller);
@@ -363,18 +363,6 @@ class _ReaderTtuSourcePageState extends BaseSourcePageState<ReaderTtuSourcePage>
     } catch (e) {
       clearDictionaryResult();
     }
-  }
-
-  /// Select text without the native selection menu flashing up.
-  Future<void> _highlight({required int start, required int length}) async {
-    TtuBridge? bridge = _bridge;
-    if (bridge == null) {
-      return;
-    }
-
-    await _controller.setContextMenu(emptyContextMenu);
-    await bridge.highlight(start: start, length: length);
-    await _controller.setContextMenu(contextMenu);
   }
 
   void _onBridgeReady(TtuReadyEvent event) {
@@ -437,15 +425,6 @@ class _ReaderTtuSourcePageState extends BaseSourcePageState<ReaderTtuSourcePage>
           shareMenuItem(),
           creatorMenuItem(),
         ],
-      );
-
-  /// Get the default context menu for sources that make use of embedded web
-  /// views.
-  ContextMenu get emptyContextMenu => ContextMenu(
-        settings: ContextMenuSettings(
-          hideDefaultSystemContextMenuItems: true,
-        ),
-        menuItems: [],
       );
 
   ContextMenuItem searchMenuItem() {

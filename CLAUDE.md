@@ -392,7 +392,9 @@ In both readers the tapped word is marked with a CSS custom highlight
 (`CSS.highlights`, WebView 105 or later; older ones show none), never a
 selection: Android keeps the taps made inside a selection for itself, so
 another character of the word could not be looked up. Only a long press
-selects. The `clearSelection` command removes both.
+selects. The `clearSelection` command removes both. The highlight only turns
+the text 50% grey: WebView 109 (the Supernote's) paints a highlight's
+background away from vertical text.
 
 Both hand selected text to `AppModel.openRecursiveDictionarySearch` — that path,
 selection → lookup → card creation, is the app's core interaction. Treat it as

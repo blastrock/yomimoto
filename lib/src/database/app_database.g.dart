@@ -4722,7 +4722,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     required int limit,
   }) {
     return customSelect(
-      'SELECT * FROM heading WHERE(reading GLOB ?1 OR reading GLOB ?2)AND EXISTS (SELECT 1 AS _c0 FROM entry WHERE entry.heading_id = heading.id) ORDER BY id LIMIT ?3',
+      'SELECT * FROM heading WHERE (reading GLOB ?1 OR reading GLOB ?2) AND EXISTS (SELECT 1 AS _c0 FROM entry WHERE entry.heading_id = heading.id) ORDER BY id LIMIT ?3',
       variables: [
         Variable<String>(pattern),
         Variable<String>(alternativePattern),

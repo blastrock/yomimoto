@@ -58,8 +58,8 @@ class Heading extends Table with TableInfo {
 
   @override
   List<String> get customConstraints => const [
-    'PRIMARY KEY(id)',
-    'UNIQUE(term, reading)',
+    'PRIMARY KEY (id)',
+    'UNIQUE (term, reading)',
   ];
   @override
   bool get dontWriteConstraints => true;
@@ -178,7 +178,7 @@ class Entry extends Table with TableInfo {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES dictionary(id)ON DELETE CASCADE',
+    $customConstraints: 'NOT NULL REFERENCES dictionary(id) ON DELETE CASCADE',
   );
   late final GeneratedColumn<String> definitions = GeneratedColumn<String>(
     'definitions',
@@ -222,7 +222,7 @@ class Entry extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -254,7 +254,7 @@ class Pitch extends Table with TableInfo {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES dictionary(id)ON DELETE CASCADE',
+    $customConstraints: 'NOT NULL REFERENCES dictionary(id) ON DELETE CASCADE',
   );
   late final GeneratedColumn<int> downstep = GeneratedColumn<int>(
     'downstep',
@@ -284,7 +284,7 @@ class Pitch extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -316,7 +316,7 @@ class Frequency extends Table with TableInfo {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES dictionary(id)ON DELETE CASCADE',
+    $customConstraints: 'NOT NULL REFERENCES dictionary(id) ON DELETE CASCADE',
   );
   late final GeneratedColumn<double> value = GeneratedColumn<double>(
     'value',
@@ -360,7 +360,7 @@ class Frequency extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -384,7 +384,7 @@ class Tag extends Table with TableInfo {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES dictionary(id)ON DELETE CASCADE',
+    $customConstraints: 'NOT NULL REFERENCES dictionary(id) ON DELETE CASCADE',
   );
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
     'name',
@@ -459,8 +459,8 @@ class Tag extends Table with TableInfo {
 
   @override
   List<String> get customConstraints => const [
-    'PRIMARY KEY(id)',
-    'UNIQUE(dictionary_id, name)',
+    'PRIMARY KEY (id)',
+    'UNIQUE (dictionary_id, name)',
   ];
   @override
   bool get dontWriteConstraints => true;
@@ -477,7 +477,7 @@ class HeadingTag extends Table with TableInfo {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES heading(id)ON DELETE CASCADE',
+    $customConstraints: 'NOT NULL REFERENCES heading(id) ON DELETE CASCADE',
   );
   late final GeneratedColumn<int> tagId = GeneratedColumn<int>(
     'tag_id',
@@ -485,7 +485,7 @@ class HeadingTag extends Table with TableInfo {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES tag(id)ON DELETE CASCADE',
+    $customConstraints: 'NOT NULL REFERENCES tag(id) ON DELETE CASCADE',
   );
   @override
   List<GeneratedColumn> get $columns => [headingId, tagId];
@@ -508,7 +508,7 @@ class HeadingTag extends Table with TableInfo {
 
   @override
   List<String> get customConstraints => const [
-    'PRIMARY KEY(heading_id, tag_id)',
+    'PRIMARY KEY (heading_id, tag_id)',
   ];
   @override
   bool get dontWriteConstraints => true;
@@ -525,7 +525,7 @@ class EntryTag extends Table with TableInfo {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES entry(id)ON DELETE CASCADE',
+    $customConstraints: 'NOT NULL REFERENCES entry(id) ON DELETE CASCADE',
   );
   late final GeneratedColumn<int> tagId = GeneratedColumn<int>(
     'tag_id',
@@ -533,7 +533,7 @@ class EntryTag extends Table with TableInfo {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES tag(id)ON DELETE CASCADE',
+    $customConstraints: 'NOT NULL REFERENCES tag(id) ON DELETE CASCADE',
   );
   @override
   List<GeneratedColumn> get $columns => [entryId, tagId];
@@ -555,7 +555,9 @@ class EntryTag extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(entry_id, tag_id)'];
+  List<String> get customConstraints => const [
+    'PRIMARY KEY (entry_id, tag_id)',
+  ];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -701,7 +703,7 @@ class MediaItem extends Table with TableInfo {
 
   @override
   List<String> get customConstraints => const [
-    'UNIQUE(media_source_identifier, media_identifier)',
+    'UNIQUE (media_source_identifier, media_identifier)',
   ];
   @override
   bool get dontWriteConstraints => true;
@@ -727,7 +729,7 @@ class StashItem extends Table with TableInfo {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES media_item(id)ON DELETE CASCADE',
+    $customConstraints: 'NOT NULL REFERENCES media_item(id) ON DELETE CASCADE',
   );
   late final GeneratedColumn<String> term = GeneratedColumn<String>(
     'term',
@@ -838,7 +840,7 @@ class StashItem extends Table with TableInfo {
 
   @override
   List<String> get customConstraints => const [
-    'UNIQUE(media_item_id, term, reading)',
+    'UNIQUE (media_item_id, term, reading)',
   ];
   @override
   bool get dontWriteConstraints => true;
@@ -1124,7 +1126,7 @@ class Preference extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY("key")'];
+  List<String> get customConstraints => const ['PRIMARY KEY ("key")'];
   @override
   bool get dontWriteConstraints => true;
 }

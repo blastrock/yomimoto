@@ -44,10 +44,35 @@ final List<Field> globalFields = List<Field>.unmodifiable(
     ClozeBeforeField.instance,
     ClozeInsideField.instance,
     ClozeAfterField.instance,
-    ExpandedMeaningField.instance,
-    CollapsedMeaningField.instance,
-    HiddenMeaningField.instance,
     TagsField.instance,
+  ],
+);
+
+/// The fields the Card Creator shows, in order. Every profile has the same.
+final List<Field> creatorShownFields = List<Field>.unmodifiable(
+  [
+    SentenceField.instance,
+    TermField.instance,
+    ReadingField.instance,
+    MeaningField.instance,
+    NotesField.instance,
+    ImageField.instance,
+    AudioField.instance,
+    AudioSentenceField.instance,
+  ],
+);
+
+/// The fields the Card Creator shows folded, below [creatorShownFields].
+final List<Field> creatorCollapsedFields = List<Field>.unmodifiable(
+  [
+    TagsField.instance,
+    ContextField.instance,
+    ClozeBeforeField.instance,
+    ClozeInsideField.instance,
+    ClozeAfterField.instance,
+    FuriganaField.instance,
+    FrequencyField.instance,
+    PitchAccentField.instance,
   ],
 );
 
@@ -313,10 +338,11 @@ class AppModel with ChangeNotifier {
   AnkiMapping? getMappingFromLabel(String label) =>
       _store.mappingByLabel(label);
 
-  /// Change this once a field hide/show system is in place.
+  /// Every creator field: those shown, then those folded. Each is filled
+  /// when the creator opens and on instant export.
   List<Field> get activeFields => [
-        ...lastSelectedMapping.getCreatorFields(),
-        ...lastSelectedMapping.getCreatorCollapsedFields()
+        ...creatorShownFields,
+        ...creatorCollapsedFields,
       ];
 
   /// Update the user-defined order of a given dictionary in the database.
@@ -1418,7 +1444,6 @@ class AppModel with ChangeNotifier {
         opaque: false,
         pageBuilder: (context, animation1, animation2) => CreatorPage(
           decks: decks,
-          editFields: false,
           creatorContext: creatorContext,
         ),
         transitionDuration: Duration.zero,
@@ -1490,24 +1515,6 @@ class AppModel with ChangeNotifier {
 
     mediaSource.refreshTab();
     DictionaryTab.instance.refreshTab();
-  }
-
-  // A helper function for opening the creator from any page in the
-  /// application for editing fields.
-  Future<void> openCreatorFieldsEditor() async {
-    List<String> decks = await getDecks();
-
-    await Navigator.push(
-      _navigatorKey.currentContext!,
-      PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) => CreatorPage(
-          decks: decks,
-          editFields: true,
-        ),
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
-      ),
-    );
   }
 
   /// A helper function for doing a recursive dictionary search.
@@ -1597,47 +1604,6 @@ class AppModel with ChangeNotifier {
         onAppend: onAppend,
       ),
     );
-  }
-
-  /// Updates a given [mapping] to remove a [Field].
-  Future<void> removeField({
-    required AnkiMapping mapping,
-    required Field field,
-    required bool isCollapsed,
-  }) async {
-    if (isCollapsed) {
-      mapping.creatorCollapsedFieldKeys = [
-        ...mapping.creatorCollapsedFieldKeys
-            .whereNot((key) => key == field.uniqueKey)
-      ];
-    } else {
-      mapping.creatorFieldKeys = [
-        ...mapping.creatorFieldKeys.whereNot((key) => key == field.uniqueKey)
-      ];
-    }
-
-    await _store.putMapping(mapping);
-  }
-
-  /// Updates a given [mapping] to include a [Field].
-  Future<void> setField({
-    required AnkiMapping mapping,
-    required Field field,
-    required bool isCollapsed,
-  }) async {
-    if (isCollapsed) {
-      mapping.creatorCollapsedFieldKeys = [
-        ...mapping.creatorCollapsedFieldKeys,
-        field.uniqueKey,
-      ];
-    } else {
-      mapping.creatorFieldKeys = [
-        ...mapping.creatorFieldKeys,
-        field.uniqueKey,
-      ];
-    }
-
-    await _store.putMapping(mapping);
   }
 
   /// Add [searchTerm] to the search history. If there are already a maximum

@@ -4,7 +4,7 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 1
-/// Strings: 251
+/// Strings: 244
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -232,7 +232,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get error_model_changed => 'Card type changed';
 	String get error_model_changed_content => 'The number of fields of the card type corresponding to the selected profile has changed.\n\nThe fields of the currently selected profile have been reset and will require reconfiguration.';
 	String get creator_exporting_as => 'Creating card with profile';
-	String get creator_exporting_as_fields_editing => 'Editing fields for profile';
 	String get creator_export_card => 'Create Card';
 	String copy_of_mapping({required Object name}) => 'Copy of ${name}';
 	String get enter_search_term => 'Enter a search term...';
@@ -249,12 +248,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get clear_creator_description => 'This will clear all fields. Are you sure?';
 	String get copied_to_clipboard => 'Copied to clipboard.';
 	String get no_text => 'No text.';
-	String get info_fields => 'Fields are pre-filled based on the term selected on instant export or prior to opening the Card Creator. In order to include a field for card export, it must be enabled below as well as mapped in the current selected export profile. Enabled fields may also be collapsed below in order to reduce clutter during editing. Use the Clear button on the top-right of the Card Creator in order to wipe these hidden fields quickly when manually editing a card.';
-	String get edit_fields => 'Edit and Reorder Fields';
-	String get remove_field => 'Remove Field';
-	String get add_field => 'Assign Field';
-	String get add_field_hint => 'Assign a field to this row';
-	String get no_more_available_fields => 'No more available fields';
 	String get hidden_fields => 'Additional fields';
 	String field_fallback_used({required Object field, required Object secondField}) => 'The ${field} field used ${secondField} as its fallback search term.';
 	String get no_text_to_search => 'No text to search.';
@@ -491,7 +484,6 @@ extension on Translations {
 			case 'error_model_changed': return 'Card type changed';
 			case 'error_model_changed_content': return 'The number of fields of the card type corresponding to the selected profile has changed.\n\nThe fields of the currently selected profile have been reset and will require reconfiguration.';
 			case 'creator_exporting_as': return 'Creating card with profile';
-			case 'creator_exporting_as_fields_editing': return 'Editing fields for profile';
 			case 'creator_export_card': return 'Create Card';
 			case 'copy_of_mapping': return ({required Object name}) => 'Copy of ${name}';
 			case 'enter_search_term': return 'Enter a search term...';
@@ -508,12 +500,6 @@ extension on Translations {
 			case 'clear_creator_description': return 'This will clear all fields. Are you sure?';
 			case 'copied_to_clipboard': return 'Copied to clipboard.';
 			case 'no_text': return 'No text.';
-			case 'info_fields': return 'Fields are pre-filled based on the term selected on instant export or prior to opening the Card Creator. In order to include a field for card export, it must be enabled below as well as mapped in the current selected export profile. Enabled fields may also be collapsed below in order to reduce clutter during editing. Use the Clear button on the top-right of the Card Creator in order to wipe these hidden fields quickly when manually editing a card.';
-			case 'edit_fields': return 'Edit and Reorder Fields';
-			case 'remove_field': return 'Remove Field';
-			case 'add_field': return 'Assign Field';
-			case 'add_field_hint': return 'Assign a field to this row';
-			case 'no_more_available_fields': return 'No more available fields';
 			case 'hidden_fields': return 'Additional fields';
 			case 'field_fallback_used': return ({required Object field, required Object secondField}) => 'The ${field} field used ${secondField} as its fallback search term.';
 			case 'no_text_to_search': return 'No text to search.';

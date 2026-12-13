@@ -68,3 +68,19 @@ JMdict and the other dictionaries tried do not.
 **To pay it off**, reject (or replace) such text after staging, for example with
 a check on the staged text columns for the bytes `ED A0`..`ED BF`, or scan the
 bank for `\ud[89a-f]` escapes that are not part of a surrogate pair.
+
+## The Yomimoto note type keeps two dead meaning fields
+
+**Since:** the fixed card creator.
+
+The note type `MainActivity.addDefaultModel` creates still has "Expanded
+Meaning" and "Collapsed Meaning", and its template renders them, but the
+creator fields that filled them were removed. `AnkiMapping.defaultMapping`
+maps both to `null`, so they are always exported empty. They stay because a
+profile must map exactly as many fields as its note type has
+(`profileFieldMatchesCardTypeCount`): removing them from the note type would
+break every Standard profile whose note type is already in AnkiDroid.
+
+**To pay it off** before 1.0, while breaking existing note types is still
+acceptable: remove both from the note type, its template and
+`AnkiMapping.defaultMapping`'s export list.

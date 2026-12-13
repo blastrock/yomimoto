@@ -243,7 +243,6 @@ void main() {
       expect(standard.model, AnkiMapping.standardModelName);
       expect(standard.order, 0);
       expect(standard.exportFieldKeys, expected.exportFieldKeys);
-      expect(standard.creatorFieldKeys, expected.creatorFieldKeys);
       expect(standard.tags, expected.tags);
       expect(standard.useBrTags, isTrue);
     });
@@ -263,11 +262,11 @@ void main() {
     test('putMapping on a saved profile replaces it', () async {
       AnkiMapping mapping = profile('Mine', 1);
       await store.putMapping(mapping);
-      mapping.creatorFieldKeys = ['term'];
+      mapping.exportFieldKeys = ['term', null];
       await store.putMapping(mapping);
 
       expect(store.mappings().length, 2);
-      expect(store.mappingById(mapping.id!)!.creatorFieldKeys, ['term']);
+      expect(store.mappingById(mapping.id!)!.exportFieldKeys, ['term', null]);
     });
 
     test('putMapping refuses to rename a saved profile to a taken label',

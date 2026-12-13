@@ -14,7 +14,8 @@ const String databaseFileName = 'yomimoto.sqlite';
 /// The app's SQLite database: dictionaries, libraries, stashes, profiles and
 /// histories. Every version comes with a migration and a schema snapshot.
 /// Version 2 dropped the mokuro catalogs and the volumes of the legacy mokuro
-/// reader; version 4 dropped the profiles' own creator enhancements.
+/// reader; version 4 dropped the profiles' own creator enhancements and
+/// fields.
 @DriftDatabase(
   tables: [
     Dictionaries,
@@ -62,6 +63,12 @@ class AppDatabase extends _$AppDatabase {
   /// Version 3 took the removed text segmentation enhancement out of every
   /// profile's enhancements; it has no step of its own any more, since
   /// version 4 drops those enhancements, which the creator now fixes.
+  ///
+  /// Version 4 drops each profile's creator enhancements and fields, which
+  /// are now the same for every profile, and empties the export slots naming
+  /// a removed field (Expanded, Collapsed or Hidden Meaning). Slots are
+  /// emptied rather than removed: a profile maps as many slots as its note
+  /// type has fields.
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
@@ -85,8 +92,21 @@ class AppDatabase extends _$AppDatabase {
                 "'reader_mokuro/extend_page_beyond_navbar')");
           }
           if (from < 4) {
-            await customStatement(
-                'ALTER TABLE anki_mapping DROP COLUMN enhancements');
+            await customStatement('''
+              UPDATE anki_mapping SET export_field_keys = (
+                SELECT json_group_array(CASE WHEN value IN
+                  ('expanded_meaning', 'collapsed_meaning', 'hidden_meaning')
+                  THEN NULL ELSE value END)
+                FROM json_each(anki_mapping.export_field_keys))
+            ''');
+            for (String column in [
+              'enhancements',
+              'creator_field_keys',
+              'creator_collapsed_field_keys',
+            ]) {
+              await customStatement(
+                  'ALTER TABLE anki_mapping DROP COLUMN $column');
+            }
           }
         },
       );

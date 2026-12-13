@@ -85,9 +85,6 @@ class _ProfilesDialogPageState extends BasePageState<ProfilesDialogPage>
           label: '',
           model: model,
           exportFieldKeys: exportFieldKeys,
-          creatorFieldKeys: AnkiMapping.defaultCreatorFieldKeys,
-          creatorCollapsedFieldKeys:
-              AnkiMapping.defaultCreatorCollapsedFieldKeys,
           tags: [],
           order: 0,
           exportMediaTags: true,

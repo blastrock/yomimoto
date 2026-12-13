@@ -44,13 +44,17 @@ void main() {
         ['reader_mokuro/highlight_on_tap']);
   });
 
-  test('upgrading from version 3 drops the enhancements column', () async {
+  test(
+      'upgrading from version 3 drops the per-profile creator columns and '
+      'empties removed fields', () async {
     SchemaVerifier verifier = SchemaVerifier(GeneratedHelper());
     InitializedSchema schema = await verifier.schemaAt(3);
     schema.rawDatabase.execute('''
       INSERT INTO anki_mapping (id, label, model, "order", export_field_keys,
         creator_field_keys, creator_collapsed_field_keys, tags, enhancements)
-      VALUES (1, 'a', 'm', 0, '["term"]', '[]', '[]', '[]',
+      VALUES (1, 'a', 'm', 0,
+        '["term","expanded_meaning",null,"collapsed_meaning",' ||
+        '"hidden_meaning","notes"]', '[]', '[]', '[]',
         '{"image":{"-1":"bing_images"}}');
     ''');
     AppDatabase db = AppDatabase(schema.newConnection());
@@ -58,6 +62,9 @@ void main() {
 
     await verifier.migrateAndValidate(db, 4);
 
-    expect(await db.select(db.ankiMappings).map((r) => r.label).get(), ['a']);
+    expect(
+        await db.select(db.ankiMappings).map((r) => r.exportFieldKeys).get(), [
+      ['term', null, null, null, null, 'notes'],
+    ]);
   });
 }

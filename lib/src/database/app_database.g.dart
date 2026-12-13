@@ -3551,27 +3551,6 @@ class $AnkiMappingsTable extends AnkiMappings
     requiredDuringInsert: true,
   ).withConverter<List<String?>>($AnkiMappingsTable.$converterexportFieldKeys);
   @override
-  late final GeneratedColumnWithTypeConverter<List<String>, String>
-  creatorFieldKeys = GeneratedColumn<String>(
-    'creator_field_keys',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  ).withConverter<List<String>>($AnkiMappingsTable.$convertercreatorFieldKeys);
-  @override
-  late final GeneratedColumnWithTypeConverter<List<String>, String>
-  creatorCollapsedFieldKeys =
-      GeneratedColumn<String>(
-        'creator_collapsed_field_keys',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<List<String>>(
-        $AnkiMappingsTable.$convertercreatorCollapsedFieldKeys,
-      );
-  @override
   late final GeneratedColumnWithTypeConverter<List<String>, String> tags =
       GeneratedColumn<String>(
         'tags',
@@ -3629,8 +3608,6 @@ class $AnkiMappingsTable extends AnkiMappings
     model,
     order,
     exportFieldKeys,
-    creatorFieldKeys,
-    creatorCollapsedFieldKeys,
     tags,
     exportMediaTags,
     useBrTags,
@@ -3722,20 +3699,6 @@ class $AnkiMappingsTable extends AnkiMappings
           data['${effectivePrefix}export_field_keys'],
         )!,
       ),
-      creatorFieldKeys: $AnkiMappingsTable.$convertercreatorFieldKeys.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}creator_field_keys'],
-        )!,
-      ),
-      creatorCollapsedFieldKeys: $AnkiMappingsTable
-          .$convertercreatorCollapsedFieldKeys
-          .fromSql(
-            attachedDatabase.typeMapping.read(
-              DriftSqlType.string,
-              data['${effectivePrefix}creator_collapsed_field_keys'],
-            )!,
-          ),
       order: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}order'],
@@ -3772,10 +3735,6 @@ class $AnkiMappingsTable extends AnkiMappings
 
   static TypeConverter<List<String?>, String> $converterexportFieldKeys =
       const NullableStringListConverter();
-  static TypeConverter<List<String>, String> $convertercreatorFieldKeys =
-      const StringListConverter();
-  static TypeConverter<List<String>, String>
-  $convertercreatorCollapsedFieldKeys = const StringListConverter();
   static TypeConverter<List<String>, String> $convertertags =
       const StringListConverter();
 }
@@ -3786,8 +3745,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
   final Value<String> model;
   final Value<int> order;
   final Value<List<String?>> exportFieldKeys;
-  final Value<List<String>> creatorFieldKeys;
-  final Value<List<String>> creatorCollapsedFieldKeys;
   final Value<List<String>> tags;
   final Value<bool?> exportMediaTags;
   final Value<bool?> useBrTags;
@@ -3798,8 +3755,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
     this.model = const Value.absent(),
     this.order = const Value.absent(),
     this.exportFieldKeys = const Value.absent(),
-    this.creatorFieldKeys = const Value.absent(),
-    this.creatorCollapsedFieldKeys = const Value.absent(),
     this.tags = const Value.absent(),
     this.exportMediaTags = const Value.absent(),
     this.useBrTags = const Value.absent(),
@@ -3811,8 +3766,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
     required String model,
     required int order,
     required List<String?> exportFieldKeys,
-    required List<String> creatorFieldKeys,
-    required List<String> creatorCollapsedFieldKeys,
     required List<String> tags,
     this.exportMediaTags = const Value.absent(),
     this.useBrTags = const Value.absent(),
@@ -3821,8 +3774,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
        model = Value(model),
        order = Value(order),
        exportFieldKeys = Value(exportFieldKeys),
-       creatorFieldKeys = Value(creatorFieldKeys),
-       creatorCollapsedFieldKeys = Value(creatorCollapsedFieldKeys),
        tags = Value(tags);
   static Insertable<AnkiMapping> custom({
     Expression<int>? id,
@@ -3830,8 +3781,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
     Expression<String>? model,
     Expression<int>? order,
     Expression<String>? exportFieldKeys,
-    Expression<String>? creatorFieldKeys,
-    Expression<String>? creatorCollapsedFieldKeys,
     Expression<String>? tags,
     Expression<bool>? exportMediaTags,
     Expression<bool>? useBrTags,
@@ -3843,9 +3792,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
       if (model != null) 'model': model,
       if (order != null) 'order': order,
       if (exportFieldKeys != null) 'export_field_keys': exportFieldKeys,
-      if (creatorFieldKeys != null) 'creator_field_keys': creatorFieldKeys,
-      if (creatorCollapsedFieldKeys != null)
-        'creator_collapsed_field_keys': creatorCollapsedFieldKeys,
       if (tags != null) 'tags': tags,
       if (exportMediaTags != null) 'export_media_tags': exportMediaTags,
       if (useBrTags != null) 'use_br_tags': useBrTags,
@@ -3860,8 +3806,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
     Value<String>? model,
     Value<int>? order,
     Value<List<String?>>? exportFieldKeys,
-    Value<List<String>>? creatorFieldKeys,
-    Value<List<String>>? creatorCollapsedFieldKeys,
     Value<List<String>>? tags,
     Value<bool?>? exportMediaTags,
     Value<bool?>? useBrTags,
@@ -3873,9 +3817,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
       model: model ?? this.model,
       order: order ?? this.order,
       exportFieldKeys: exportFieldKeys ?? this.exportFieldKeys,
-      creatorFieldKeys: creatorFieldKeys ?? this.creatorFieldKeys,
-      creatorCollapsedFieldKeys:
-          creatorCollapsedFieldKeys ?? this.creatorCollapsedFieldKeys,
       tags: tags ?? this.tags,
       exportMediaTags: exportMediaTags ?? this.exportMediaTags,
       useBrTags: useBrTags ?? this.useBrTags,
@@ -3906,20 +3847,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
         ),
       );
     }
-    if (creatorFieldKeys.present) {
-      map['creator_field_keys'] = Variable<String>(
-        $AnkiMappingsTable.$convertercreatorFieldKeys.toSql(
-          creatorFieldKeys.value,
-        ),
-      );
-    }
-    if (creatorCollapsedFieldKeys.present) {
-      map['creator_collapsed_field_keys'] = Variable<String>(
-        $AnkiMappingsTable.$convertercreatorCollapsedFieldKeys.toSql(
-          creatorCollapsedFieldKeys.value,
-        ),
-      );
-    }
     if (tags.present) {
       map['tags'] = Variable<String>(
         $AnkiMappingsTable.$convertertags.toSql(tags.value),
@@ -3947,8 +3874,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
           ..write('model: $model, ')
           ..write('order: $order, ')
           ..write('exportFieldKeys: $exportFieldKeys, ')
-          ..write('creatorFieldKeys: $creatorFieldKeys, ')
-          ..write('creatorCollapsedFieldKeys: $creatorCollapsedFieldKeys, ')
           ..write('tags: $tags, ')
           ..write('exportMediaTags: $exportMediaTags, ')
           ..write('useBrTags: $useBrTags, ')
@@ -9535,8 +9460,6 @@ typedef $$AnkiMappingsTableCreateCompanionBuilder =
       required String model,
       required int order,
       required List<String?> exportFieldKeys,
-      required List<String> creatorFieldKeys,
-      required List<String> creatorCollapsedFieldKeys,
       required List<String> tags,
       Value<bool?> exportMediaTags,
       Value<bool?> useBrTags,
@@ -9549,8 +9472,6 @@ typedef $$AnkiMappingsTableUpdateCompanionBuilder =
       Value<String> model,
       Value<int> order,
       Value<List<String?>> exportFieldKeys,
-      Value<List<String>> creatorFieldKeys,
-      Value<List<String>> creatorCollapsedFieldKeys,
       Value<List<String>> tags,
       Value<bool?> exportMediaTags,
       Value<bool?> useBrTags,
@@ -9589,18 +9510,6 @@ class $$AnkiMappingsTableFilterComposer
   ColumnWithTypeConverterFilters<List<String?>, List<String>, String>
   get exportFieldKeys => $composableBuilder(
     column: $table.exportFieldKeys,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
-  get creatorFieldKeys => $composableBuilder(
-    column: $table.creatorFieldKeys,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
-  get creatorCollapsedFieldKeys => $composableBuilder(
-    column: $table.creatorCollapsedFieldKeys,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
@@ -9660,16 +9569,6 @@ class $$AnkiMappingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get creatorFieldKeys => $composableBuilder(
-    column: $table.creatorFieldKeys,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get creatorCollapsedFieldKeys => $composableBuilder(
-    column: $table.creatorCollapsedFieldKeys,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get tags => $composableBuilder(
     column: $table.tags,
     builder: (column) => ColumnOrderings(column),
@@ -9717,18 +9616,6 @@ class $$AnkiMappingsTableAnnotationComposer
         column: $table.exportFieldKeys,
         builder: (column) => column,
       );
-
-  GeneratedColumnWithTypeConverter<List<String>, String> get creatorFieldKeys =>
-      $composableBuilder(
-        column: $table.creatorFieldKeys,
-        builder: (column) => column,
-      );
-
-  GeneratedColumnWithTypeConverter<List<String>, String>
-  get creatorCollapsedFieldKeys => $composableBuilder(
-    column: $table.creatorCollapsedFieldKeys,
-    builder: (column) => column,
-  );
 
   GeneratedColumnWithTypeConverter<List<String>, String> get tags =>
       $composableBuilder(column: $table.tags, builder: (column) => column);
@@ -9783,9 +9670,6 @@ class $$AnkiMappingsTableTableManager
                 Value<String> model = const Value.absent(),
                 Value<int> order = const Value.absent(),
                 Value<List<String?>> exportFieldKeys = const Value.absent(),
-                Value<List<String>> creatorFieldKeys = const Value.absent(),
-                Value<List<String>> creatorCollapsedFieldKeys =
-                    const Value.absent(),
                 Value<List<String>> tags = const Value.absent(),
                 Value<bool?> exportMediaTags = const Value.absent(),
                 Value<bool?> useBrTags = const Value.absent(),
@@ -9796,8 +9680,6 @@ class $$AnkiMappingsTableTableManager
                 model: model,
                 order: order,
                 exportFieldKeys: exportFieldKeys,
-                creatorFieldKeys: creatorFieldKeys,
-                creatorCollapsedFieldKeys: creatorCollapsedFieldKeys,
                 tags: tags,
                 exportMediaTags: exportMediaTags,
                 useBrTags: useBrTags,
@@ -9810,8 +9692,6 @@ class $$AnkiMappingsTableTableManager
                 required String model,
                 required int order,
                 required List<String?> exportFieldKeys,
-                required List<String> creatorFieldKeys,
-                required List<String> creatorCollapsedFieldKeys,
                 required List<String> tags,
                 Value<bool?> exportMediaTags = const Value.absent(),
                 Value<bool?> useBrTags = const Value.absent(),
@@ -9822,8 +9702,6 @@ class $$AnkiMappingsTableTableManager
                 model: model,
                 order: order,
                 exportFieldKeys: exportFieldKeys,
-                creatorFieldKeys: creatorFieldKeys,
-                creatorCollapsedFieldKeys: creatorCollapsedFieldKeys,
                 tags: tags,
                 exportMediaTags: exportMediaTags,
                 useBrTags: useBrTags,

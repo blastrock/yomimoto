@@ -331,14 +331,6 @@ class AnkiMappings extends Table {
   TextColumn get exportFieldKeys =>
       text().map(const NullableStringListConverter())();
 
-  /// Creator fields shown.
-  TextColumn get creatorFieldKeys =>
-      text().map(const StringListConverter())();
-
-  /// Creator fields shown folded.
-  TextColumn get creatorCollapsedFieldKeys =>
-      text().map(const StringListConverter())();
-
   /// Tags added to every exported card.
   TextColumn get tags => text().map(const StringListConverter())();
 

@@ -15,16 +15,12 @@ class CreatorPage extends BasePage {
   /// Construct an instance of the [HomePage].
   const CreatorPage({
     required this.decks,
-    required this.editFields,
     this.creatorContext,
     super.key,
   });
 
   /// List of decks that are fetched prior to navigating to this page.
   final List<String> decks;
-
-  /// Whether or not the creator page allows editing of set fields.
-  final bool editFields;
 
   /// Where the card's word was met, for the media's own image. Null takes
   /// the context of whatever is open.
@@ -35,18 +31,14 @@ class CreatorPage extends BasePage {
 }
 
 class _CreatorPageState extends BasePageState<CreatorPage> {
-  bool get isCardEditing => !widget.editFields;
-
   /// Get the export details pertaining to the fields.
   CreatorFieldValues get exportDetails => creatorModel.getExportDetails(ref);
 
   void clearOnPop() {
-    if (isCardEditing) {
-      creatorModel.clearAll(
-        overrideLocks: true,
-        savedTags: appModel.preferences.get(Preferences.savedTags),
-      );
-    }
+    creatorModel.clearAll(
+      overrideLocks: true,
+      savedTags: appModel.preferences.get(Preferences.savedTags),
+    );
   }
 
   Color get activeButtonColor =>
@@ -65,8 +57,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
   void initState() {
     super.initState();
 
-    expandableController =
-        ExpandableController(initialExpanded: !isCardEditing);
+    expandableController = ExpandableController(initialExpanded: false);
   }
 
   @override
@@ -144,7 +135,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_creatorInitialised && isCardEditing) {
+    if (!_creatorInitialised) {
       _creatorInitialised = true;
       initialiseCreator();
     }
@@ -176,35 +167,6 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
     );
   }
 
-  Widget buildTutorialMessage() {
-    return ListTile(
-      dense: true,
-      title: Text.rich(
-        TextSpan(
-          text: '',
-          children: <InlineSpan>[
-            WidgetSpan(
-              child: Icon(
-                Icons.info,
-                size: textTheme.bodySmall?.fontSize,
-              ),
-            ),
-            const WidgetSpan(
-              child: SizedBox(width: 8),
-            ),
-            TextSpan(
-              text: t.info_fields,
-              style: TextStyle(
-                fontSize: textTheme.bodySmall?.fontSize,
-              ),
-            ),
-          ],
-        ),
-        textAlign: TextAlign.justify,
-      ),
-    );
-  }
-
   Widget buildCollapsableHeader() {
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -230,11 +192,6 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
   }
 
   Widget buildExpandablePanel() {
-    if (!widget.editFields &&
-        appModel.lastSelectedMapping.creatorCollapsedFieldKeys.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
     return ExpandablePanel(
       theme: ExpandableThemeData(
         iconPadding: const EdgeInsets.only(right: Spacing.small),
@@ -306,53 +263,16 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
     );
   }
 
-  Widget buildEditFieldsButton() {
-    return Padding(
-      padding: const EdgeInsets.all(Spacing.normal),
-      child: InkWell(
-        onTap: () async {
-          await appModel.openCreatorFieldsEditor();
-          setState(() {});
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: Spacing.normal),
-          alignment: Alignment.center,
-          width: double.infinity,
-          color: activeButtonColor,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.edit,
-                size: textTheme.titleSmall?.fontSize,
-                color: activeTextColor,
-              ),
-              const SizedBox(width: Spacing.small),
-              Text(
-                t.edit_fields,
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: activeTextColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget buildScaffold() {
     bool showPortrait = (appModel.activeFields.contains(ImageField.instance) &&
             !ImageField.instance.showWidget &&
             !ImageField.instance.isSearching) ||
         MediaQuery.of(context).orientation == Orientation.portrait ||
-        widget.editFields ||
         !appModel.activeFields.contains(ImageField.instance);
 
     return Scaffold(
       backgroundColor:
-          theme.colorScheme.surface.withValues(alpha: isCardEditing ? 0.96 : 1),
+          theme.colorScheme.surface.withValues(alpha: 0.96),
       key: _scaffoldKey,
       resizeToAvoidBottomInset: true,
       appBar: showPortrait ? buildAppBar() : null,
@@ -415,7 +335,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
             child: Column(
               children: [
                 Expanded(child: buildFields(isPortrait: false)),
-                if (isCardEditing) buildExportButton(),
+                buildExportButton(),
               ],
             ),
           ),
@@ -430,7 +350,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
       child: Column(
         children: [
           Expanded(child: buildFields(isPortrait: true)),
-          if (isCardEditing) buildExportButton(),
+          buildExportButton(),
         ],
       ),
     );
@@ -448,9 +368,8 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
               parent: BouncingScrollPhysics()),
           controller: creatorModel.scrollController,
           children: [
-            if (isCardEditing && isPortrait) buildTopWidgets(),
-            if (!isCardEditing) buildTutorialMessage(),
-            if (isCardEditing && isPortrait) buildDeckDropdown(),
+            if (isPortrait) buildTopWidgets(),
+            if (isPortrait) buildDeckDropdown(),
             buildTextFields(),
             buildExpandablePanel(),
           ],
@@ -518,48 +437,22 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
   }
 
   Widget buildTextFields() {
-    AnkiMapping mapping = appModel.lastSelectedMapping;
-    List<Field> fields = mapping.getCreatorFields();
-
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: widget.editFields ? fields.length + 1 : fields.length,
-      itemBuilder: (context, index) {
-        if (widget.editFields && index == fields.length) {
-          return buildAddTextField(mapping: mapping, isCollapsed: false);
-        }
-
-        Field field = fields[index];
-        return buildTextField(
-          mapping: mapping,
-          field: field,
-          isCollapsed: false,
-        );
-      },
+      itemCount: creatorShownFields.length,
+      itemBuilder: (context, index) =>
+          buildTextField(field: creatorShownFields[index]),
     );
   }
 
   Widget buildCollapsedTextFields() {
-    AnkiMapping mapping = appModel.lastSelectedMapping;
-    List<Field> fields = mapping.getCreatorCollapsedFields();
-
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: widget.editFields ? fields.length + 1 : fields.length,
-      itemBuilder: (context, index) {
-        if (widget.editFields && index == fields.length) {
-          return buildAddTextField(mapping: mapping, isCollapsed: true);
-        }
-
-        Field field = fields[index];
-        return buildTextField(
-          mapping: mapping,
-          field: field,
-          isCollapsed: true,
-        );
-      },
+      itemCount: creatorCollapsedFields.length,
+      itemBuilder: (context, index) =>
+          buildTextField(field: creatorCollapsedFields[index]),
     );
   }
 
@@ -615,12 +508,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
   }
 
   Widget buildTitle() {
-    late String label;
-    if (widget.editFields) {
-      label = t.creator_exporting_as_fields_editing;
-    } else {
-      label = t.creator_exporting_as;
-    }
+    String label = t.creator_exporting_as;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -640,53 +528,6 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget buildRemoveFieldButton({
-    required AnkiMapping mapping,
-    required Field field,
-    required bool isCollapsed,
-  }) {
-    return JidoujishoIconButton(
-      isWideTapArea: true,
-      size: textTheme.titleLarge?.fontSize,
-      tooltip: t.remove_field,
-      enabledColor: theme.colorScheme.primary,
-      icon: field.icon,
-      onTap: () async {
-        await appModel.removeField(
-          mapping: mapping,
-          field: field,
-          isCollapsed: isCollapsed,
-        );
-        if (!mounted) {
-          return;
-        }
-        setState(() {});
-      },
-    );
-  }
-
-  Widget buildAddFieldButton({
-    required AnkiMapping mapping,
-    required bool isCollapsed,
-  }) {
-    return JidoujishoIconButton(
-      isWideTapArea: true,
-      size: textTheme.titleLarge?.fontSize,
-      tooltip: t.add_field,
-      icon: Icons.add_circle,
-      onTap: () async {
-        await showDialog(
-          context: context,
-          builder: (context) => FieldPickerDialogPage(
-            mapping: mapping,
-            isCollapsed: isCollapsed,
-          ),
-        );
-        setState(() {});
-      },
     );
   }
 
@@ -743,52 +584,29 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
         allowPaste: true,
       );
 
-  Widget buildTextField({
-    required AnkiMapping mapping,
-    required Field field,
-    required bool isCollapsed,
-  }) {
-    if (!isCardEditing) {
-      return TextFormField(
-        onTap: () {
-          FocusScope.of(context).requestFocus(FocusNode());
-        },
-        enableInteractiveSelection: false,
-        readOnly: true,
-        decoration: InputDecoration(
-          prefixIcon: buildRemoveFieldButton(
-            mapping: mapping,
-            field: field,
-            isCollapsed: isCollapsed,
+  Widget buildTextField({required Field field}) {
+    return TextFormField(
+      onChanged: (value) {
+        setState(() {});
+      },
+      maxLines: field.maxLines,
+      controller: creatorModel.getFieldController(field),
+      decoration: InputDecoration(
+        prefixIcon: buildPrefixIcon(field),
+        suffixIcon: Padding(
+          padding: const EdgeInsets.only(right: Spacing.small),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.min,
+            children: buildManualEnhancementButtons(field: field),
           ),
-          labelText: field.label,
-          hintText: field.description,
         ),
-      );
-    } else {
-      return TextFormField(
-        onChanged: (value) {
-          setState(() {});
-        },
-        maxLines: field.maxLines,
-        controller: creatorModel.getFieldController(field),
-        decoration: InputDecoration(
-          prefixIcon: buildPrefixIcon(field),
-          suffixIcon: Padding(
-            padding: const EdgeInsets.only(right: Spacing.small),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              mainAxisSize: MainAxisSize.min,
-              children: buildManualEnhancementButtons(field: field),
-            ),
-          ),
-          labelText: field.label,
-        ),
-        selectionControls: field is SentenceField
-            ? sentenceSelectionControls
-            : selectionControls,
-      );
-    }
+        labelText: field.label,
+      ),
+      selectionControls: field is SentenceField
+          ? sentenceSelectionControls
+          : selectionControls,
+    );
   }
 
   Widget buildPrefixIcon(Field field) {
@@ -813,40 +631,15 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
     );
   }
 
-  Widget buildAddTextField({
-    required AnkiMapping mapping,
-    required bool isCollapsed,
-  }) {
-    return TextFormField(
-      enableInteractiveSelection: false,
-      onTap: () {
-        FocusScope.of(context).requestFocus(FocusNode());
-      },
-      readOnly: true,
-      decoration: InputDecoration(
-        prefixIcon: buildAddFieldButton(
-          mapping: mapping,
-          isCollapsed: isCollapsed,
-        ),
-        labelText: t.add_field,
-        hintText: t.add_field_hint,
-      ),
-    );
-  }
-
   List<Widget> buildActions() {
-    if (!isCardEditing) {
-      return [];
-    } else {
-      return [
-        buildCloseOnExportButton(),
-        const SizedBox(width: Spacing.small),
-        buildSearchClearButton(),
-        const SizedBox(width: Spacing.small),
-        buildSwitchProfilesButton(),
-        const SizedBox(width: Spacing.extraSmall),
-      ];
-    }
+    return [
+      buildCloseOnExportButton(),
+      const SizedBox(width: Spacing.small),
+      buildSearchClearButton(),
+      const SizedBox(width: Spacing.small),
+      buildSwitchProfilesButton(),
+      const SizedBox(width: Spacing.extraSmall),
+    ];
   }
 
   Widget buildSwitchProfilesButton() {

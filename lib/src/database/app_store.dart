@@ -396,8 +396,6 @@ AnkiMappingsCompanion ankiMappingCompanion(AnkiMapping mapping) {
     model: mapping.model,
     order: mapping.order,
     exportFieldKeys: mapping.exportFieldKeys,
-    creatorFieldKeys: mapping.creatorFieldKeys,
-    creatorCollapsedFieldKeys: mapping.creatorCollapsedFieldKeys,
     tags: mapping.tags,
     exportMediaTags: Value(mapping.exportMediaTags),
     useBrTags: Value(mapping.useBrTags),

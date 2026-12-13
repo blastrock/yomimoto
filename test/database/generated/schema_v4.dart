@@ -890,23 +890,6 @@ class AnkiMapping extends Table with TableInfo {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  late final GeneratedColumn<String> creatorFieldKeys = GeneratedColumn<String>(
-    'creator_field_keys',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  late final GeneratedColumn<String> creatorCollapsedFieldKeys =
-      GeneratedColumn<String>(
-        'creator_collapsed_field_keys',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-        $customConstraints: 'NOT NULL',
-      );
   late final GeneratedColumn<String> tags = GeneratedColumn<String>(
     'tags',
     aliasedName,
@@ -946,8 +929,6 @@ class AnkiMapping extends Table with TableInfo {
     model,
     order,
     exportFieldKeys,
-    creatorFieldKeys,
-    creatorCollapsedFieldKeys,
     tags,
     exportMediaTags,
     useBrTags,

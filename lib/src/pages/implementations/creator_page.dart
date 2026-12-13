@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:expandable/expandable.dart';
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:yuuna/creator.dart';
 import 'package:yuuna/media.dart';
 import 'package:yuuna/pages.dart';

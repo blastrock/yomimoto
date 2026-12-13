@@ -3,8 +3,8 @@ description: A book reader, dictionary and card creation toolkit for e-ink Andro
 publish_to: 'none'
 version: 1.0.0+1
 environment:
-  sdk: ^3.13.0
-  flutter: ^3.47.0
+  sdk: ^3.14.0
+  flutter: ^3.50.0
 
 dependencies:
   # Reads every zip the app imports: manga volumes, Yomichan and Migaku

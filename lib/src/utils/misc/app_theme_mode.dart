@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 
 /// The theme picked in the settings. The names are stored in the
 /// `theme_mode` preference: do not rename them.

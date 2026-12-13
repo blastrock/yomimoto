@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:yuuna/media.dart';
 import 'package:yuuna/pages.dart';

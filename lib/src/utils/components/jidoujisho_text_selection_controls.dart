@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:yuuna/utils.dart';
 
 /// Defined on [SelectableText] objects to allow for a custom action when

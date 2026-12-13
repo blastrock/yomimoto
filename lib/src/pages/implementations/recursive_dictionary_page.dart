@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:yuuna/creator.dart';
 import 'package:yuuna/dictionary.dart';
 import 'package:yuuna/pages.dart';

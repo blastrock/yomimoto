@@ -98,6 +98,10 @@ everything in it. **Always import the barrel** (`package:yuuna/media.dart`),
 never a file under `lib/src/` directly. Adding a file means adding an `export`
 line to its barrel.
 
+Material is imported the same way: `package:yuuna/material.dart`, never
+`package:flutter/material.dart`, which Flutter 3.50 deprecates (see
+`DEBT.md`).
+
 ### Everything is a registered singleton
 
 The app is built out of extension-point abstract classes. Each concrete

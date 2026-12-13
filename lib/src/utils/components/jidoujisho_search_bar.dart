@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:yuuna/utils.dart';
 
 /// Holds the state of a [JidoujishoSearchBar]: whether it is open, its query

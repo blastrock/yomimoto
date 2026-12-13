@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:yuuna/src/pages/base_source_page.dart';
 import 'package:yuuna/utils.dart';
 

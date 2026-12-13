@@ -7,10 +7,12 @@
 
 import 'dart:ui' as ui show BoxHeightStyle, BoxWidthStyle;
 
+// Deprecated by Flutter 3.50 like Material: see lib/material.dart.
+// ignore: deprecated_member_use
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:flutter/rendering.dart';
 
 // Examples can assume:

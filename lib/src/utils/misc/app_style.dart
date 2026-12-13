@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 
 /// What differs between the themes other than colours. Each theme sets its
 /// own values; read them with [AppStyleTheme.appStyle].

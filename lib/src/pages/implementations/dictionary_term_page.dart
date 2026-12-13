@@ -1,6 +1,6 @@
 import 'package:expandable/expandable.dart';
 import 'package:float_column/float_column.dart';
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 import 'package:visibility_detector/visibility_detector.dart';

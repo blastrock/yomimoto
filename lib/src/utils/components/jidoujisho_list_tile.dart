@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:yuuna/utils.dart';
 
 /// Used for various dialogs, such as the dictionary, profiles and enhancements

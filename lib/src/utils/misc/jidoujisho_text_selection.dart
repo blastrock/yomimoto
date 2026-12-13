@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 
 /// Text and a range for a highlighted selection.
 class JidoujishoTextSelection {

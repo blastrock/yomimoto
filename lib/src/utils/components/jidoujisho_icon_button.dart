@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:yuuna/utils.dart';
 
 /// A button that can be set as busy. When busy, the icon is faded out when its

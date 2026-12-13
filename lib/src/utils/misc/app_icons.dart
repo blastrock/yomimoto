@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 
 /// The icons of the things the app shows in more than one place: each is
 /// defined here only, so changing one changes it everywhere. A thing shown

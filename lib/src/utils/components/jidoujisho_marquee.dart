@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:marquee/marquee.dart';
 
 /// Wrapper for a Marquee that only displays the Marquee effect only when there

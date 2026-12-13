@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:yuuna/utils.dart';
 
 /// The manga reader's bar: a button leaving the reader, page turning

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 
 /// The colours of the ttu reader, which the app sets through
 /// `TtuBridge.setTheme`. Each app theme carries its own.

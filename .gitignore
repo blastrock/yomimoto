@@ -45,8 +45,6 @@ app.*.map.json
 /android/app/release
 /android/build/
 
-# FVM Version Cache
-.fvm/
 # Native build output from vendored plugins (CMake/AGP write in-tree).
 vendor/**/.cxx/
 vendor/**/build/

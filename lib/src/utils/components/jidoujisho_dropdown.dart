@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 
 /// A helper for creating a [DropdownButton] styled for the application.
 class JidoujishoDropdown<T> extends StatefulWidget {

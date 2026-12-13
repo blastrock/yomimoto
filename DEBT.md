@@ -21,6 +21,30 @@ Flutter's own Gradle plugin to drop the legacy variant API (`newDsl`); get
 (`builtInKotlin`); and get `flutter_inappwebview_android` off
 `proguard-android.txt` (the last flag).
 
+## Material comes from the deprecated `package:flutter/material.dart`
+
+**Since:** the move to Flutter 3.50.
+
+Flutter 3.50 deprecates `package:flutter/material.dart` and
+`package:flutter/cupertino.dart` in favour of the `material_ui` and
+`cupertino_ui` packages. These are separate copies of the same classes, not
+re-exports: a `ThemeData` or `Material` from one is not seen by widgets built
+from the other. Many of the app's dependencies (`reorderables`, `expandable`,
+`crop_image`, `flutter_staggered_grid_view`, `carousel_slider`, ...) still
+build from the old library, so the app stays on it: every file imports
+`package:yuuna/material.dart`, which re-exports it under one `ignore`, and
+`jidoujisho_selectable_text.dart` and `jidoujisho_text_selection_controls.dart`
+ignore their `cupertino.dart` import.
+
+This relies on Flutter keeping the deprecated libraries. When it removes them,
+the app no longer builds.
+
+**To pay it off**, once the dependencies that build widgets have moved to
+`material_ui` (or been replaced), point `lib/material.dart` at
+`package:material_ui/material_ui.dart`, move the two `cupertino.dart` imports
+to `cupertino_ui`, add both packages to `pubspec.yaml`, and check every screen
+on a device.
+
 ## The analyzer's strict modes are off
 
 `strict-casts`, `strict-inference` and `strict-raw-types` (under

@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Flutter | 3.47.7 (Dart 3.13.5) |
-| JDK | 21 (Flutter's floor for 3.47 is 17) |
-| Gradle | 9.3.1 |
-| AGP | 9.1.0 |
-| Kotlin Gradle Plugin | 2.4.0 |
+| Flutter | 3.50.3 (Dart 3.14.3) |
+| JDK | 21 (Flutter's floor for 3.50 is 17) |
+| Gradle | 9.5.0 |
+| AGP | 9.3.1 |
+| Kotlin Gradle Plugin | 2.4.20 |
 | compileSdk / targetSdk / minSdk | 36 / 32 / 24 |
 | NDK | Flutter's `flutter.ndkVersion` (28.2.13676358) |
 
@@ -32,7 +32,7 @@ published APK with `apksigner verify --print-certs`.
 
 ## AGP 9 and its opt-out flags
 
-Gradle, AGP and KGP are the versions `flutter create` emits on Flutter 3.47,
+Gradle, AGP and KGP are the versions `flutter create` emits on Flutter 3.50,
 so its `DependencyVersionChecker` neither errors nor warns. Check its
 thresholds (`packages/flutter_tools/gradle/src/main/kotlin/DependencyVersionChecker.kt`)
 before upgrading Flutter.

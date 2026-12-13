@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:yuuna/creator.dart';
 import 'package:yuuna/media.dart';

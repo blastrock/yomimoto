@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 
 /// A standard theme divider for use across the applicaton.
 class JidoujishoDivider extends StatelessWidget {

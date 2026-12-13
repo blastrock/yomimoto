@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:yuuna/material.dart';
 import 'package:yuuna/media.dart';
 
 /// Names for the colours the app's widgets use, each defined from a role of

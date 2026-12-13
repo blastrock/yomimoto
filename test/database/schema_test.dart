@@ -5,13 +5,13 @@ import 'package:yuuna/database.dart';
 import 'generated/schema.dart';
 
 void main() {
-  test('the database the app creates matches the version 3 snapshot',
+  test('the database the app creates matches the version 4 snapshot',
       () async {
     SchemaVerifier verifier = SchemaVerifier(GeneratedHelper());
-    AppDatabase db = AppDatabase(await verifier.startAt(3));
+    AppDatabase db = AppDatabase(await verifier.startAt(4));
     addTearDown(db.close);
 
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, 4);
   });
 
   test('upgrading from version 1 drops mokuro catalogs and old volumes',
@@ -36,7 +36,7 @@ void main() {
     AppDatabase db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
 
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, 4);
 
     expect(await db.select(db.mediaItems).map((r) => r.id).get(), [2]);
     expect(await db.select(db.stashItems).map((r) => r.term).get(), ['犬']);
@@ -44,31 +44,20 @@ void main() {
         ['reader_mokuro/highlight_on_tap']);
   });
 
-  test('upgrading from version 2 removes the text segmentation enhancement',
-      () async {
+  test('upgrading from version 3 drops the enhancements column', () async {
     SchemaVerifier verifier = SchemaVerifier(GeneratedHelper());
-    InitializedSchema schema = await verifier.schemaAt(2);
+    InitializedSchema schema = await verifier.schemaAt(3);
     schema.rawDatabase.execute('''
       INSERT INTO anki_mapping (id, label, model, "order", export_field_keys,
         creator_field_keys, creator_collapsed_field_keys, tags, enhancements)
-      VALUES (1, 'a', 'm', 0, '[]', '[]', '[]', '[]',
-        '{"sentence":{"0":"clear_field","1":"text_segmentation",' ||
-        '"2":"sentence_picker"},"notes":{"-1":"text_segmentation"},' ||
-        '"image":{"-1":"bing_images"}}'),
-        (2, 'b', 'm', 1, '[]', '[]', '[]', '[]', '{}');
+      VALUES (1, 'a', 'm', 0, '["term"]', '[]', '[]', '[]',
+        '{"image":{"-1":"bing_images"}}');
     ''');
     AppDatabase db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
 
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, 4);
 
-    expect(await db.select(db.ankiMappings).map((r) => r.enhancements).get(), [
-      {
-        'sentence': {0: 'clear_field', 2: 'sentence_picker'},
-        'notes': <int, String>{},
-        'image': {-1: 'bing_images'},
-      },
-      <String, Map<int, String>>{},
-    ]);
+    expect(await db.select(db.ankiMappings).map((r) => r.label).get(), ['a']);
   });
 }

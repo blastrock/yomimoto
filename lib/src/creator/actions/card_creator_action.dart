@@ -81,8 +81,7 @@ class CardCreatorAction extends QuickAction {
       );
 
       for (Field field in appModel.activeFields) {
-        Enhancement? enhancement = appModel.lastSelectedMapping
-            .getAutoFieldEnhancement(appModel: appModel, field: field);
+        Enhancement? enhancement = appModel.enhancements[field]!.auto;
 
         if (enhancement != null) {
           unawaited(enhancement.enhanceCreatorParams(

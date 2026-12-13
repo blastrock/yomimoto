@@ -3580,21 +3580,6 @@ class $AnkiMappingsTable extends AnkiMappings
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<List<String>>($AnkiMappingsTable.$convertertags);
-  @override
-  late final GeneratedColumnWithTypeConverter<
-    Map<String, Map<int, String>>,
-    String
-  >
-  enhancements =
-      GeneratedColumn<String>(
-        'enhancements',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<Map<String, Map<int, String>>>(
-        $AnkiMappingsTable.$converterenhancements,
-      );
   static const VerificationMeta _exportMediaTagsMeta = const VerificationMeta(
     'exportMediaTags',
   );
@@ -3647,7 +3632,6 @@ class $AnkiMappingsTable extends AnkiMappings
     creatorFieldKeys,
     creatorCollapsedFieldKeys,
     tags,
-    enhancements,
     exportMediaTags,
     useBrTags,
     prependDictionaryNames,
@@ -3774,12 +3758,6 @@ class $AnkiMappingsTable extends AnkiMappings
         DriftSqlType.bool,
         data['${effectivePrefix}prepend_dictionary_names'],
       ),
-      enhancements: $AnkiMappingsTable.$converterenhancements.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}enhancements'],
-        )!,
-      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -3800,8 +3778,6 @@ class $AnkiMappingsTable extends AnkiMappings
   $convertercreatorCollapsedFieldKeys = const StringListConverter();
   static TypeConverter<List<String>, String> $convertertags =
       const StringListConverter();
-  static TypeConverter<Map<String, Map<int, String>>, String>
-  $converterenhancements = const EnhancementsColumnConverter();
 }
 
 class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
@@ -3813,7 +3789,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
   final Value<List<String>> creatorFieldKeys;
   final Value<List<String>> creatorCollapsedFieldKeys;
   final Value<List<String>> tags;
-  final Value<Map<String, Map<int, String>>> enhancements;
   final Value<bool?> exportMediaTags;
   final Value<bool?> useBrTags;
   final Value<bool?> prependDictionaryNames;
@@ -3826,7 +3801,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
     this.creatorFieldKeys = const Value.absent(),
     this.creatorCollapsedFieldKeys = const Value.absent(),
     this.tags = const Value.absent(),
-    this.enhancements = const Value.absent(),
     this.exportMediaTags = const Value.absent(),
     this.useBrTags = const Value.absent(),
     this.prependDictionaryNames = const Value.absent(),
@@ -3840,7 +3814,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
     required List<String> creatorFieldKeys,
     required List<String> creatorCollapsedFieldKeys,
     required List<String> tags,
-    required Map<String, Map<int, String>> enhancements,
     this.exportMediaTags = const Value.absent(),
     this.useBrTags = const Value.absent(),
     this.prependDictionaryNames = const Value.absent(),
@@ -3850,8 +3823,7 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
        exportFieldKeys = Value(exportFieldKeys),
        creatorFieldKeys = Value(creatorFieldKeys),
        creatorCollapsedFieldKeys = Value(creatorCollapsedFieldKeys),
-       tags = Value(tags),
-       enhancements = Value(enhancements);
+       tags = Value(tags);
   static Insertable<AnkiMapping> custom({
     Expression<int>? id,
     Expression<String>? label,
@@ -3861,7 +3833,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
     Expression<String>? creatorFieldKeys,
     Expression<String>? creatorCollapsedFieldKeys,
     Expression<String>? tags,
-    Expression<String>? enhancements,
     Expression<bool>? exportMediaTags,
     Expression<bool>? useBrTags,
     Expression<bool>? prependDictionaryNames,
@@ -3876,7 +3847,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
       if (creatorCollapsedFieldKeys != null)
         'creator_collapsed_field_keys': creatorCollapsedFieldKeys,
       if (tags != null) 'tags': tags,
-      if (enhancements != null) 'enhancements': enhancements,
       if (exportMediaTags != null) 'export_media_tags': exportMediaTags,
       if (useBrTags != null) 'use_br_tags': useBrTags,
       if (prependDictionaryNames != null)
@@ -3893,7 +3863,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
     Value<List<String>>? creatorFieldKeys,
     Value<List<String>>? creatorCollapsedFieldKeys,
     Value<List<String>>? tags,
-    Value<Map<String, Map<int, String>>>? enhancements,
     Value<bool?>? exportMediaTags,
     Value<bool?>? useBrTags,
     Value<bool?>? prependDictionaryNames,
@@ -3908,7 +3877,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
       creatorCollapsedFieldKeys:
           creatorCollapsedFieldKeys ?? this.creatorCollapsedFieldKeys,
       tags: tags ?? this.tags,
-      enhancements: enhancements ?? this.enhancements,
       exportMediaTags: exportMediaTags ?? this.exportMediaTags,
       useBrTags: useBrTags ?? this.useBrTags,
       prependDictionaryNames:
@@ -3957,11 +3925,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
         $AnkiMappingsTable.$convertertags.toSql(tags.value),
       );
     }
-    if (enhancements.present) {
-      map['enhancements'] = Variable<String>(
-        $AnkiMappingsTable.$converterenhancements.toSql(enhancements.value),
-      );
-    }
     if (exportMediaTags.present) {
       map['export_media_tags'] = Variable<bool>(exportMediaTags.value);
     }
@@ -3987,7 +3950,6 @@ class AnkiMappingsCompanion extends UpdateCompanion<AnkiMapping> {
           ..write('creatorFieldKeys: $creatorFieldKeys, ')
           ..write('creatorCollapsedFieldKeys: $creatorCollapsedFieldKeys, ')
           ..write('tags: $tags, ')
-          ..write('enhancements: $enhancements, ')
           ..write('exportMediaTags: $exportMediaTags, ')
           ..write('useBrTags: $useBrTags, ')
           ..write('prependDictionaryNames: $prependDictionaryNames')
@@ -9576,7 +9538,6 @@ typedef $$AnkiMappingsTableCreateCompanionBuilder =
       required List<String> creatorFieldKeys,
       required List<String> creatorCollapsedFieldKeys,
       required List<String> tags,
-      required Map<String, Map<int, String>> enhancements,
       Value<bool?> exportMediaTags,
       Value<bool?> useBrTags,
       Value<bool?> prependDictionaryNames,
@@ -9591,7 +9552,6 @@ typedef $$AnkiMappingsTableUpdateCompanionBuilder =
       Value<List<String>> creatorFieldKeys,
       Value<List<String>> creatorCollapsedFieldKeys,
       Value<List<String>> tags,
-      Value<Map<String, Map<int, String>>> enhancements,
       Value<bool?> exportMediaTags,
       Value<bool?> useBrTags,
       Value<bool?> prependDictionaryNames,
@@ -9649,16 +9609,6 @@ class $$AnkiMappingsTableFilterComposer
         column: $table.tags,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
-
-  ColumnWithTypeConverterFilters<
-    Map<String, Map<int, String>>,
-    Map<String, Map<int, String>>,
-    String
-  >
-  get enhancements => $composableBuilder(
-    column: $table.enhancements,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
 
   ColumnFilters<bool> get exportMediaTags => $composableBuilder(
     column: $table.exportMediaTags,
@@ -9725,11 +9675,6 @@ class $$AnkiMappingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get enhancements => $composableBuilder(
-    column: $table.enhancements,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<bool> get exportMediaTags => $composableBuilder(
     column: $table.exportMediaTags,
     builder: (column) => ColumnOrderings(column),
@@ -9788,12 +9733,6 @@ class $$AnkiMappingsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<List<String>, String> get tags =>
       $composableBuilder(column: $table.tags, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<Map<String, Map<int, String>>, String>
-  get enhancements => $composableBuilder(
-    column: $table.enhancements,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<bool> get exportMediaTags => $composableBuilder(
     column: $table.exportMediaTags,
     builder: (column) => column,
@@ -9848,8 +9787,6 @@ class $$AnkiMappingsTableTableManager
                 Value<List<String>> creatorCollapsedFieldKeys =
                     const Value.absent(),
                 Value<List<String>> tags = const Value.absent(),
-                Value<Map<String, Map<int, String>>> enhancements =
-                    const Value.absent(),
                 Value<bool?> exportMediaTags = const Value.absent(),
                 Value<bool?> useBrTags = const Value.absent(),
                 Value<bool?> prependDictionaryNames = const Value.absent(),
@@ -9862,7 +9799,6 @@ class $$AnkiMappingsTableTableManager
                 creatorFieldKeys: creatorFieldKeys,
                 creatorCollapsedFieldKeys: creatorCollapsedFieldKeys,
                 tags: tags,
-                enhancements: enhancements,
                 exportMediaTags: exportMediaTags,
                 useBrTags: useBrTags,
                 prependDictionaryNames: prependDictionaryNames,
@@ -9877,7 +9813,6 @@ class $$AnkiMappingsTableTableManager
                 required List<String> creatorFieldKeys,
                 required List<String> creatorCollapsedFieldKeys,
                 required List<String> tags,
-                required Map<String, Map<int, String>> enhancements,
                 Value<bool?> exportMediaTags = const Value.absent(),
                 Value<bool?> useBrTags = const Value.absent(),
                 Value<bool?> prependDictionaryNames = const Value.absent(),
@@ -9890,7 +9825,6 @@ class $$AnkiMappingsTableTableManager
                 creatorFieldKeys: creatorFieldKeys,
                 creatorCollapsedFieldKeys: creatorCollapsedFieldKeys,
                 tags: tags,
-                enhancements: enhancements,
                 exportMediaTags: exportMediaTags,
                 useBrTags: useBrTags,
                 prependDictionaryNames: prependDictionaryNames,

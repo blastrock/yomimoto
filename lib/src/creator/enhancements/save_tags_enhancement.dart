@@ -10,16 +10,11 @@ class SaveTagsEnhancement extends Enhancement {
   /// Initialise this enhancement with the hardset parameters.
   SaveTagsEnhancement()
       : super(
-          uniqueKey: key,
           label: 'Save Tags',
           description: 'Persist the current text in the Tags field.',
           icon: Icons.save,
           field: TagsField.instance,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'save_tags';
 
   @override
   Future<void> enhanceCreatorParams({

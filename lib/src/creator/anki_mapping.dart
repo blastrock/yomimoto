@@ -17,7 +17,6 @@ class AnkiMapping {
     required this.exportMediaTags,
     required this.useBrTags,
     required this.prependDictionaryNames,
-    this.enhancements,
     this.id,
   });
 
@@ -52,62 +51,11 @@ class AnkiMapping {
       creatorCollapsedFieldKeys: defaultCreatorCollapsedFieldKeys,
       order: order,
       tags: [standardModelName],
-      enhancements: defaultEnhancements,
       exportMediaTags: true,
       useBrTags: true,
       prependDictionaryNames: true,
     );
   }
-
-  /// A default map of enhancements to use for new mappings.
-  static const Map<String, Map<int, String>> defaultEnhancements = {
-    SentenceField.key: {
-      0: ClearFieldEnhancement.key,
-      2: SentencePickerEnhancement.key,
-    },
-    TermField.key: {
-      0: ClearFieldEnhancement.key,
-      1: SearchDictionaryEnhancement.key,
-      2: MassifExampleSentencesEnhancement.key,
-      3: ImmersionKitEnhancement.key,
-    },
-    ReadingField.key: {0: ClearFieldEnhancement.key},
-    MeaningField.key: {0: ClearFieldEnhancement.key},
-    NotesField.key: {0: ClearFieldEnhancement.key},
-    ImageField.key: {
-      -1: BingImagesSearchEnhancement.key,
-      0: ClearFieldEnhancement.key,
-      1: BingImagesSearchEnhancement.key,
-      2: CameraEnhancement.key,
-      3: PickImageEnhancement.key,
-      4: CropImageEnhancement.key,
-    },
-    AudioField.key: {
-      -1: JapanesePod101AudioEnhancement.key,
-      0: ClearFieldEnhancement.key,
-      1: JapanesePod101AudioEnhancement.key,
-      2: ForvoAudioEnhancement.key,
-      3: PickAudioEnhancement.key,
-      4: AudioRecorderEnhancement.key,
-    },
-    AudioSentenceField.key: {
-      0: ClearFieldEnhancement.key,
-    },
-    TagsField.key: {
-      0: ClearFieldEnhancement.key,
-      1: SaveTagsEnhancement.key,
-    },
-    ContextField.key: {0: ClearFieldEnhancement.key},
-    PitchAccentField.key: {0: ClearFieldEnhancement.key},
-    FuriganaField.key: {0: ClearFieldEnhancement.key},
-    FrequencyField.key: {0: ClearFieldEnhancement.key},
-    CollapsedMeaningField.key: {0: ClearFieldEnhancement.key},
-    ExpandedMeaningField.key: {0: ClearFieldEnhancement.key},
-    HiddenMeaningField.key: {0: ClearFieldEnhancement.key},
-    ClozeBeforeField.key: {0: ClearFieldEnhancement.key},
-    ClozeAfterField.key: {0: ClearFieldEnhancement.key},
-    ClozeInsideField.key: {0: ClearFieldEnhancement.key},
-  };
 
   /// Default fields to show upon opening the Card Creator.
   static const List<String> defaultCreatorFieldKeys = [
@@ -170,13 +118,6 @@ class AnkiMapping {
   /// Whether or not this mapping has any non-empty fields set.
   bool get isExportFieldsEmpty =>
       exportFieldKeys.where((e) => e != null).isEmpty;
-
-  /// Used to keep track of enhancements used in the creator per field.
-  late Map<String, Map<int, String>>? enhancements;
-
-  /// Reserved index for the auto mode field in the map of enhancement names
-  /// for a field.
-  static int autoModeSlotNumber = -1;
 
   /// Whether or not this mapping exports image and audio HTML/Anki syntax
   /// or only shows the filename. If null, will be considered false.
@@ -243,7 +184,6 @@ class AnkiMapping {
     List<String>? tags,
     int? order,
     int? id,
-    Map<String, Map<int, String>>? enhancements,
     bool? exportMediaTags,
     bool? useBrTags,
     bool? prependDictionaryNames,
@@ -258,55 +198,11 @@ class AnkiMapping {
       tags: tags ?? this.tags,
       order: order ?? this.order,
       id: id ?? this.id,
-      enhancements: enhancements ?? this.enhancements,
       exportMediaTags: exportMediaTags ?? this.exportMediaTags,
       useBrTags: useBrTags ?? this.useBrTags,
       prependDictionaryNames:
           prependDictionaryNames ?? this.prependDictionaryNames,
     );
-  }
-
-  /// Returns a list of enhancement names active for a certain field in the
-  /// persisted enhancements map.
-  List<String> getManualFieldEnhancementNames({required Field field}) {
-    return (enhancements![field.uniqueKey] ?? {})
-        .entries
-        .where((entry) => entry.key != autoModeSlotNumber)
-        .map((entry) => entry.value)
-        .toList();
-  }
-
-  /// Returns the enhancement names active for a certain field in the persisted
-  /// enhancements map.
-  String? getAutoFieldEnhancementName({required Field field}) {
-    return (enhancements![field.uniqueKey] ?? {})[autoModeSlotNumber];
-  }
-
-  /// Returns a list of enhancements active for a certain field in the
-  /// persisted enhancements map.
-  List<Enhancement> getManualFieldEnhancement(
-      {required AppModel appModel, required Field field}) {
-    List<String> enhancementNames =
-        getManualFieldEnhancementNames(field: field);
-    List<Enhancement> enhancements = enhancementNames
-        .map((enhancementName) =>
-            appModel.enhancements[field]![enhancementName]!)
-        .toList();
-
-    return enhancements;
-  }
-
-  /// Returns the enhancement active for a certain field in the persisted
-  /// enhancements map.
-  Enhancement? getAutoFieldEnhancement(
-      {required AppModel appModel, required Field field}) {
-    String? enhancementName = getAutoFieldEnhancementName(field: field);
-    if (enhancementName == null) {
-      return null;
-    }
-
-    Enhancement? enhancement = appModel.enhancements[field]![enhancementName];
-    return enhancement;
   }
 
   @override

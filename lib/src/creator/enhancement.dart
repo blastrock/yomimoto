@@ -25,17 +25,11 @@ enum EnhancementTriggerCause {
 abstract class Enhancement {
   /// Initialise this enhancement with the predetermined and hardset values.
   Enhancement({
-    required this.uniqueKey,
     required this.label,
     required this.description,
     required this.field,
     required this.icon,
   });
-
-  /// A unique name that allows distinguishing this type from others,
-  /// particularly for the purposes of differentiating between persistent
-  /// settings keys.
-  final String uniqueKey;
 
   /// Name of the enhancement that very shortly describes what it does.
   final String label;

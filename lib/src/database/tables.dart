@@ -342,10 +342,6 @@ class AnkiMappings extends Table {
   /// Tags added to every exported card.
   TextColumn get tags => text().map(const StringListConverter())();
 
-  /// Enhancements per field, slot to enhancement key.
-  TextColumn get enhancements =>
-      text().map(const EnhancementsColumnConverter())();
-
   /// Whether exported media get Anki tags rather than bare file names.
   BoolColumn get exportMediaTags => boolean().nullable()();
 

@@ -122,17 +122,6 @@ void main() {
           NullableStringListConverter();
       expect(nullable.fromSql(nullable.toSql(['term', null])), ['term', null]);
 
-      const EnhancementsColumnConverter enhancements =
-          EnhancementsColumnConverter();
-      expect(
-        enhancements.fromSql(enhancements.toSql({
-          'term': {-1: 'auto', 0: 'manual'},
-        })),
-        {
-          'term': {-1: 'auto', 0: 'manual'},
-        },
-      );
-
       const MicrosecondsConverter instants = MicrosecondsConverter();
       DateTime moment = DateTime.fromMicrosecondsSinceEpoch(1760000000123456);
       expect(instants.fromSql(instants.toSql(moment)), moment);

@@ -195,9 +195,9 @@ class AppModel with ChangeNotifier {
   /// performance. Initialised with [populateTabs] at startup.
   late final Map<String, HomeTab> tabs;
 
-  /// Used to fetch initialised enhancements by their unique key with constant
-  /// time performance. Initialised with [populateEnhancements] at startup.
-  late final Map<Field, Map<String, Enhancement>> enhancements;
+  /// Every field's enhancements, the same for every profile. Initialised
+  /// with [populateEnhancements] at startup.
+  late final Map<Field, FieldEnhancements> enhancements;
 
   /// Used to fetch initialised actions by their unique key with constant
   /// time performance. Initialised with [populateQuickActions] at startup.
@@ -211,9 +211,6 @@ class AppModel with ChangeNotifier {
   /// right. They apply to that definition only. Initialised with
   /// [populateQuickActions].
   late final List<QuickAction> entryQuickActions;
-
-  /// Maximum number of manual enhancements in a field.
-  final int maximumFieldEnhancements = 5;
 
   /// Maximum number of search history items.
   final int maximumSearchHistoryItems = 60;
@@ -375,103 +372,49 @@ class AppModel with ChangeNotifier {
     );
   }
 
-  /// Populate maps for enhancements at startup to optimise performance.
+  /// Declare every field's enhancements. They are the same for every
+  /// profile: Clear Field first, then the field's own, in button order.
   void populateEnhancements() {
-    /// A list of enhancements that the app will support at runtime.
-    final Map<Field, List<Enhancement>> availableEnhancements = {
-      AudioField.instance: [
-        ClearFieldEnhancement(field: AudioField.instance),
-        JapanesePod101AudioEnhancement(),
-        ForvoAudioEnhancement(),
-        PickAudioEnhancement(field: AudioField.instance),
-        AudioRecorderEnhancement(field: AudioField.instance),
-      ],
-      AudioSentenceField.instance: [
-        ClearFieldEnhancement(field: AudioSentenceField.instance),
-        PickAudioEnhancement(field: AudioSentenceField.instance),
-        AudioRecorderEnhancement(field: AudioSentenceField.instance),
-      ],
-      NotesField.instance: [
-        ClearFieldEnhancement(field: NotesField.instance),
-      ],
-      ImageField.instance: [
-        ClearFieldEnhancement(field: ImageField.instance),
-        BingImagesSearchEnhancement(),
-        CropImageEnhancement(),
-        PickImageEnhancement(),
-        CameraEnhancement(),
-      ],
-      MeaningField.instance: [
-        ClearFieldEnhancement(field: MeaningField.instance),
-        SentencePickerEnhancement(field: MeaningField.instance),
-      ],
-      ReadingField.instance: [
-        ClearFieldEnhancement(field: ReadingField.instance),
-      ],
-      SentenceField.instance: [
+    Enhancement bingImages = BingImagesSearchEnhancement();
+    Enhancement japanesePod101 = JapanesePod101AudioEnhancement();
+
+    Map<Field, FieldEnhancements> declared = {
+      SentenceField.instance: FieldEnhancements(manual: [
         ClearFieldEnhancement(field: SentenceField.instance),
         SentencePickerEnhancement(field: SentenceField.instance),
-      ],
-      TermField.instance: [
+      ]),
+      TermField.instance: FieldEnhancements(manual: [
         ClearFieldEnhancement(field: TermField.instance),
         SearchDictionaryEnhancement(),
         MassifExampleSentencesEnhancement(),
-        TatoebaExampleSentencesEnhancement(),
         ImmersionKitEnhancement(),
-      ],
-      ContextField.instance: [
-        ClearFieldEnhancement(field: ContextField.instance),
-      ],
-      PitchAccentField.instance: [
-        ClearFieldEnhancement(field: PitchAccentField.instance),
-      ],
-      FuriganaField.instance: [
-        ClearFieldEnhancement(field: FuriganaField.instance),
-      ],
-      FrequencyField.instance: [
-        ClearFieldEnhancement(field: FrequencyField.instance),
-      ],
-      CollapsedMeaningField.instance: [
-        ClearFieldEnhancement(field: CollapsedMeaningField.instance),
-        SentencePickerEnhancement(field: CollapsedMeaningField.instance),
-      ],
-      ExpandedMeaningField.instance: [
-        ClearFieldEnhancement(field: ExpandedMeaningField.instance),
-        SentencePickerEnhancement(field: ExpandedMeaningField.instance),
-      ],
-      HiddenMeaningField.instance: [
-        ClearFieldEnhancement(field: HiddenMeaningField.instance),
-        SentencePickerEnhancement(field: HiddenMeaningField.instance),
-      ],
-      TagsField.instance: [
+        TatoebaExampleSentencesEnhancement(),
+      ]),
+      ImageField.instance: FieldEnhancements(auto: bingImages, manual: [
+        ClearFieldEnhancement(field: ImageField.instance),
+        bingImages,
+        CameraEnhancement(),
+        PickImageEnhancement(),
+        CropImageEnhancement(),
+      ]),
+      AudioField.instance: FieldEnhancements(auto: japanesePod101, manual: [
+        ClearFieldEnhancement(field: AudioField.instance),
+        japanesePod101,
+        ForvoAudioEnhancement(),
+        PickAudioEnhancement(field: AudioField.instance),
+        AudioRecorderEnhancement(field: AudioField.instance),
+      ]),
+      TagsField.instance: FieldEnhancements(manual: [
         ClearFieldEnhancement(field: TagsField.instance),
         SaveTagsEnhancement(),
-      ],
-      ClozeBeforeField.instance: [
-        ClearFieldEnhancement(field: ClozeBeforeField.instance),
-      ],
-      ClozeAfterField.instance: [
-        ClearFieldEnhancement(field: ClozeAfterField.instance),
-      ],
-      ClozeInsideField.instance: [
-        ClearFieldEnhancement(field: ClozeInsideField.instance),
-      ],
+      ]),
     };
 
-    enhancements = Map<Field, Map<String, Enhancement>>.unmodifiable(
-      availableEnhancements.map(
-        (field, enhancements) => MapEntry(
-          field,
-          Map<String, Enhancement>.unmodifiable(
-            Map<String, Enhancement>.fromEntries(
-              enhancements.map(
-                (enhancement) => MapEntry(enhancement.uniqueKey, enhancement),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    enhancements = Map<Field, FieldEnhancements>.unmodifiable({
+      for (Field field in globalFields)
+        field: declared[field] ??
+            FieldEnhancements(manual: [ClearFieldEnhancement(field: field)]),
+    });
   }
 
   /// Populate maps for actions at startup to optimise performance.
@@ -574,11 +517,16 @@ class AppModel with ChangeNotifier {
     populateEnhancements();
     populateQuickActions();
 
-    /// Ready all enhancements sources for use.
-    for (Field field in globalFields) {
-      for (Enhancement enhancement in enhancements[field]!.values) {
-        await enhancement.initialise();
-      }
+    /// Ready all enhancements sources for use, each once: an auto
+    /// enhancement is also among its field's buttons.
+    Set<Enhancement> distinctEnhancements = {
+      for (FieldEnhancements fieldEnhancements in enhancements.values) ...[
+        if (fieldEnhancements.auto != null) fieldEnhancements.auto!,
+        ...fieldEnhancements.manual,
+      ],
+    };
+    for (Enhancement enhancement in distinctEnhancements) {
+      await enhancement.initialise();
     }
 
     /// Ready all quick actions for use.
@@ -1470,7 +1418,6 @@ class AppModel with ChangeNotifier {
         opaque: false,
         pageBuilder: (context, animation1, animation2) => CreatorPage(
           decks: decks,
-          editEnhancements: false,
           editFields: false,
           creatorContext: creatorContext,
         ),
@@ -1545,25 +1492,6 @@ class AppModel with ChangeNotifier {
     DictionaryTab.instance.refreshTab();
   }
 
-  /// A helper function for opening the creator from any page in the
-  /// application for editing enhancements.
-  Future<void> openCreatorEnhancementsEditor() async {
-    List<String> decks = await getDecks();
-
-    await Navigator.push(
-      _navigatorKey.currentContext!,
-      PageRouteBuilder(
-        pageBuilder: (context, animation1, animation2) => CreatorPage(
-          decks: decks,
-          editEnhancements: true,
-          editFields: false,
-        ),
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
-      ),
-    );
-  }
-
   // A helper function for opening the creator from any page in the
   /// application for editing fields.
   Future<void> openCreatorFieldsEditor() async {
@@ -1574,7 +1502,6 @@ class AppModel with ChangeNotifier {
       PageRouteBuilder(
         pageBuilder: (context, animation1, animation2) => CreatorPage(
           decks: decks,
-          editEnhancements: false,
           editFields: true,
         ),
         transitionDuration: Duration.zero,
@@ -1672,20 +1599,6 @@ class AppModel with ChangeNotifier {
     );
   }
 
-  /// Updates a given [mapping]'s persisted enhancement for a given [field]
-  /// and [slotNumber].
-  Future<void> setFieldEnhancement({
-    required AnkiMapping mapping,
-    required Field field,
-    required int slotNumber,
-    required Enhancement enhancement,
-  }) async {
-    mapping.enhancements![field.uniqueKey] ??= {};
-    mapping.enhancements![field.uniqueKey]![slotNumber] = enhancement.uniqueKey;
-
-    await _store.putMapping(mapping);
-  }
-
   /// Updates a given [mapping] to remove a [Field].
   Future<void> removeField({
     required AnkiMapping mapping,
@@ -1723,31 +1636,6 @@ class AppModel with ChangeNotifier {
         field.uniqueKey,
       ];
     }
-
-    await _store.putMapping(mapping);
-  }
-
-  /// Removes a given [mapping]'s persisted enhancement for a given [field]
-  /// and [slotNumber].
-  Future<void> removeFieldEnhancement({
-    required AnkiMapping mapping,
-    required Field field,
-    required int slotNumber,
-  }) async {
-    mapping.enhancements![field.uniqueKey]!.remove(slotNumber);
-
-    await _store.putMapping(mapping);
-  }
-
-  /// Removes a given [mapping]'s persisted auto enhancement for a given
-  /// [field].
-  Future<void> removeAutoFieldEnhancement({
-    required AnkiMapping mapping,
-    required Field field,
-  }) async {
-    /// -1 is reserved for the auto enhancement.
-    mapping.enhancements![field.uniqueKey]!
-        .remove(AnkiMapping.autoModeSlotNumber);
 
     await _store.putMapping(mapping);
   }

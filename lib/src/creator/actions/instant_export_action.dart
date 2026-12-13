@@ -102,8 +102,7 @@ class InstantExportAction extends QuickAction {
         }
       }
 
-      Enhancement? enhancement = appModel.lastSelectedMapping
-          .getAutoFieldEnhancement(appModel: appModel, field: field);
+      Enhancement? enhancement = appModel.enhancements[field]!.auto;
 
       if (enhancement != null && context.mounted) {
         await enhancement.enhanceCreatorParams(

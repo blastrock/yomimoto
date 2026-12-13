@@ -6,7 +6,6 @@ import 'package:yuuna/models.dart';
 abstract class ImageEnhancement extends Enhancement {
   /// Initialise this enhancement with the predetermined and hardset values.
   ImageEnhancement({
-    required super.uniqueKey,
     required super.label,
     required super.description,
     required super.field,

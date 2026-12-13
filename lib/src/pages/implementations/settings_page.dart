@@ -160,11 +160,6 @@ class _SettingsPageState extends BasePageState<SettingsPage> {
               ),
               buildHeader(t.card_creator),
               buildAction(
-                icon: Icons.auto_fix_high,
-                label: t.options_enhancements,
-                onTap: appModel.openCreatorEnhancementsEditor,
-              ),
-              buildAction(
                 icon: Icons.switch_account,
                 label: t.options_profiles,
                 onTap: appModel.showProfilesMenu,

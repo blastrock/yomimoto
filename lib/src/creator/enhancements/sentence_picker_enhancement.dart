@@ -12,15 +12,10 @@ class SentencePickerEnhancement extends Enhancement {
   /// Initialise this enhancement with the hardset parameters.
   SentencePickerEnhancement({required super.field})
       : super(
-          uniqueKey: key,
           label: 'Sentence Picker',
           description: 'Pick sentences delimited by punctuation and spacing.',
           icon: Icons.colorize,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'sentence_picker';
 
   @override
   Future<void> enhanceCreatorParams({

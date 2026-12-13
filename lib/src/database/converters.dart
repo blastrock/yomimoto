@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:yuuna/utils.dart';
 
 /// Stores a list of strings as a JSON array.
 class StringListConverter extends TypeConverter<List<String>, String> {
@@ -28,21 +27,6 @@ class NullableStringListConverter
 
   @override
   String toSql(List<String?> value) => jsonEncode(value);
-}
-
-/// Stores a profile's enhancements, field to slot to enhancement key, as JSON.
-class EnhancementsColumnConverter
-    extends TypeConverter<Map<String, Map<int, String>>, String> {
-  /// Create the converter.
-  const EnhancementsColumnConverter();
-
-  @override
-  Map<String, Map<int, String>> fromSql(String fromDb) =>
-      EnhancementsConverter.decode(fromDb);
-
-  @override
-  String toSql(Map<String, Map<int, String>> value) =>
-      EnhancementsConverter.encode(value);
 }
 
 /// Stores an instant as microseconds since the epoch, so that instants within

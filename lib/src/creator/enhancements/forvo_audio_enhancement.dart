@@ -33,16 +33,11 @@ class ForvoAudioEnhancement extends AudioEnhancement {
   /// Initialise this enhancement with the hardset parameters.
   ForvoAudioEnhancement()
       : super(
-          uniqueKey: key,
           label: 'Forvo Audio',
           description: 'Get word audio from Forvo.',
           icon: Icons.spatial_audio_off,
           field: AudioField.instance,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'forvo_audio';
 
   final Map<String, List<ForvoResult>> _forvoCache = {};
 

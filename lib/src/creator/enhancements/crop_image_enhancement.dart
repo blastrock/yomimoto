@@ -14,16 +14,11 @@ class CropImageEnhancement extends ImageEnhancement {
   /// Initialise this enhancement with the hardset parameters.
   CropImageEnhancement()
       : super(
-          uniqueKey: key,
           label: 'Crop Image',
           description: 'Crop the current selected image.',
           icon: Icons.crop,
           field: ImageField.instance,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'crop_image';
 
   @override
   Future<void> enhanceCreatorParams({

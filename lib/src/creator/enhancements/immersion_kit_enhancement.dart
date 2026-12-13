@@ -73,17 +73,12 @@ class ImmersionKitEnhancement extends Enhancement {
   /// Initialise this enhancement with the hardset parameters.
   ImmersionKitEnhancement()
       : super(
-          uniqueKey: key,
           label: 'ImmersionKit',
           description:
               'Get example sentences complete with an image and audio.',
           icon: Icons.movie,
           field: TermField.instance,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'immersion_kit';
 
   static const Map<String, List<String>> _caseSensitiveTitles = {
     'anime': [

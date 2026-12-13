@@ -14,16 +14,11 @@ class PickImageEnhancement extends ImageEnhancement {
   /// Initialise this enhancement with the hardset parameters.
   PickImageEnhancement()
       : super(
-          uniqueKey: key,
           label: 'Pick Image',
           description: 'Pick a new image to use with an external picker.',
           icon: Icons.upload_file,
           field: ImageField.instance,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'pick_image';
 
   @override
   Future<void> enhanceCreatorParams({

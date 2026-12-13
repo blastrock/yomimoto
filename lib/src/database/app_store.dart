@@ -399,7 +399,6 @@ AnkiMappingsCompanion ankiMappingCompanion(AnkiMapping mapping) {
     creatorFieldKeys: mapping.creatorFieldKeys,
     creatorCollapsedFieldKeys: mapping.creatorCollapsedFieldKeys,
     tags: mapping.tags,
-    enhancements: mapping.enhancements!,
     exportMediaTags: Value(mapping.exportMediaTags),
     useBrTags: Value(mapping.useBrTags),
     prependDictionaryNames: Value(mapping.prependDictionaryNames),

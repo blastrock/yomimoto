@@ -14,16 +14,11 @@ class AudioRecorderEnhancement extends AudioEnhancement {
   /// Initialise this enhancement with the hardset parameters.
   AudioRecorderEnhancement({required super.field})
       : super(
-          uniqueKey: key,
           label: 'Audio Recorder',
           description:
               'Record and use audio captured from the device microphone.',
           icon: Icons.mic,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'audio_recorder';
 
   @override
   Future<void> enhanceCreatorParams({

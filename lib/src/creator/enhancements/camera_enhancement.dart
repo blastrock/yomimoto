@@ -14,16 +14,11 @@ class CameraEnhancement extends ImageEnhancement {
   /// Initialise this enhancement with the hardset parameters.
   CameraEnhancement()
       : super(
-          uniqueKey: key,
           label: 'Camera',
           description: 'Take a new photo to use as the new image.',
           icon: Icons.camera_alt,
           field: ImageField.instance,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'camera';
 
   @override
   Future<void> enhanceCreatorParams({

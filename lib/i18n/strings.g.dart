@@ -4,7 +4,7 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 1
-/// Strings: 260
+/// Strings: 251
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -163,7 +163,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get show_options => 'Show Options';
 	String get switch_profiles => 'Switch Profiles';
 	String get dictionaries => 'Dictionaries';
-	String get enhancements => 'Enhancements';
 	String get dialog_read => 'READ';
 	String get dialog_edit => 'EDIT';
 	String get dialog_import => 'IMPORT';
@@ -189,7 +188,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get dictionaries_menu_empty => 'Import a dictionary for use';
 	String get options_dictionaries => 'Manage dictionaries';
 	String get options_profiles => 'Export profiles';
-	String get options_enhancements => 'User enhancements';
 	String get options_github => 'View repository on GitHub';
 	String get options_attribution => 'Licenses and attribution';
 	String get options_copy => 'Copy';
@@ -235,13 +233,7 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get error_model_changed_content => 'The number of fields of the card type corresponding to the selected profile has changed.\n\nThe fields of the currently selected profile have been reset and will require reconfiguration.';
 	String get creator_exporting_as => 'Creating card with profile';
 	String get creator_exporting_as_fields_editing => 'Editing fields for profile';
-	String get creator_exporting_as_enhancements_editing => 'Editing enhancements for profile';
 	String get creator_export_card => 'Create Card';
-	String get info_enhancements => 'Enhancements enable the automation of field editing prior to card creation. Pick a slot on the right of a field to allow use of an enhancement. Up to five right slots may be utilised for each field. The enhancement in the left slot of a field will be automatically applied in instant card creation or upon launch of the Card Creator.';
-	String get no_more_available_enhancements => 'No more available enhancements for this field';
-	String get assign_auto_enhancement => 'Assign Auto Enhancement';
-	String get assign_manual_enhancement => 'Assign Manual Enhancement';
-	String get remove_enhancement => 'Remove Enhancement';
 	String copy_of_mapping({required Object name}) => 'Copy of ${name}';
 	String get enter_search_term => 'Enter a search term...';
 	String get no_search_results => 'No search results found.';
@@ -274,7 +266,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get processing_in_progress => 'Preparing images';
 	String get searching_in_progress => 'Searching for ';
 	String get audio_unavailable => 'No audio could be found.';
-	String get no_audio_enhancements => 'No audio enhancements are assigned.';
 	String card_exported({required Object deck}) => 'Card exported to 『${deck}』.';
 	String get unimplemented_source => 'Unimplemented source';
 	String get ttu_no_books_added => 'No books yet: import EPUB, HTMLZ or TXT files';
@@ -431,7 +422,6 @@ extension on Translations {
 			case 'show_options': return 'Show Options';
 			case 'switch_profiles': return 'Switch Profiles';
 			case 'dictionaries': return 'Dictionaries';
-			case 'enhancements': return 'Enhancements';
 			case 'dialog_read': return 'READ';
 			case 'dialog_edit': return 'EDIT';
 			case 'dialog_import': return 'IMPORT';
@@ -457,7 +447,6 @@ extension on Translations {
 			case 'dictionaries_menu_empty': return 'Import a dictionary for use';
 			case 'options_dictionaries': return 'Manage dictionaries';
 			case 'options_profiles': return 'Export profiles';
-			case 'options_enhancements': return 'User enhancements';
 			case 'options_github': return 'View repository on GitHub';
 			case 'options_attribution': return 'Licenses and attribution';
 			case 'options_copy': return 'Copy';
@@ -503,13 +492,7 @@ extension on Translations {
 			case 'error_model_changed_content': return 'The number of fields of the card type corresponding to the selected profile has changed.\n\nThe fields of the currently selected profile have been reset and will require reconfiguration.';
 			case 'creator_exporting_as': return 'Creating card with profile';
 			case 'creator_exporting_as_fields_editing': return 'Editing fields for profile';
-			case 'creator_exporting_as_enhancements_editing': return 'Editing enhancements for profile';
 			case 'creator_export_card': return 'Create Card';
-			case 'info_enhancements': return 'Enhancements enable the automation of field editing prior to card creation. Pick a slot on the right of a field to allow use of an enhancement. Up to five right slots may be utilised for each field. The enhancement in the left slot of a field will be automatically applied in instant card creation or upon launch of the Card Creator.';
-			case 'no_more_available_enhancements': return 'No more available enhancements for this field';
-			case 'assign_auto_enhancement': return 'Assign Auto Enhancement';
-			case 'assign_manual_enhancement': return 'Assign Manual Enhancement';
-			case 'remove_enhancement': return 'Remove Enhancement';
 			case 'copy_of_mapping': return ({required Object name}) => 'Copy of ${name}';
 			case 'enter_search_term': return 'Enter a search term...';
 			case 'no_search_results': return 'No search results found.';
@@ -542,7 +525,6 @@ extension on Translations {
 			case 'processing_in_progress': return 'Preparing images';
 			case 'searching_in_progress': return 'Searching for ';
 			case 'audio_unavailable': return 'No audio could be found.';
-			case 'no_audio_enhancements': return 'No audio enhancements are assigned.';
 			case 'card_exported': return ({required Object deck}) => 'Card exported to 『${deck}』.';
 			case 'unimplemented_source': return 'Unimplemented source';
 			case 'ttu_no_books_added': return 'No books yet: import EPUB, HTMLZ or TXT files';

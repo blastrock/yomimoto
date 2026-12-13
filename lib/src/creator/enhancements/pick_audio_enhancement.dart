@@ -13,15 +13,10 @@ class PickAudioEnhancement extends AudioEnhancement {
   /// Initialise this enhancement with the hardset parameters.
   PickAudioEnhancement({required super.field})
       : super(
-          uniqueKey: key,
           label: 'Pick Audio',
           description: 'Pick an audio file to use with an external picker.',
           icon: Icons.upload_file,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'pick_audio';
 
   @override
   Future<void> enhanceCreatorParams({

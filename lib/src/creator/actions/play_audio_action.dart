@@ -42,34 +42,14 @@ class PlayAudioAction extends QuickAction {
       return;
     }
 
-    List<Enhancement> audioEnhancements = [];
+    FieldEnhancements fieldEnhancements =
+        appModel.enhancements[AudioField.instance]!;
+    List<Enhancement> audioEnhancements = [
+      if (fieldEnhancements.auto != null) fieldEnhancements.auto!,
+      ...fieldEnhancements.manual,
+    ];
 
-    Enhancement? autoEnhancement =
-        appModel.lastSelectedMapping.getAutoFieldEnhancement(
-      appModel: appModel,
-      field: AudioField.instance,
-    );
-    if (autoEnhancement != null) {
-      audioEnhancements.add(autoEnhancement);
-    }
-    audioEnhancements.addAll(
-      appModel.lastSelectedMapping.getManualFieldEnhancement(
-        appModel: appModel,
-        field: AudioField.instance,
-      ),
-    );
-
-    if (audioEnhancements.isEmpty) {
-      showToast(
-        msg: t.no_audio_enhancements,
-      );
-    }
-
-    for (Enhancement? enhancement in audioEnhancements) {
-      if (enhancement == null) {
-        continue;
-      }
-
+    for (Enhancement enhancement in audioEnhancements) {
       if (enhancement is AudioEnhancement) {
         File? file = await enhancement.fetchAudio(
           appModel: appModel,

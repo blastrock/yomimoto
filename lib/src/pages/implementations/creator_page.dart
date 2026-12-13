@@ -15,7 +15,6 @@ class CreatorPage extends BasePage {
   /// Construct an instance of the [HomePage].
   const CreatorPage({
     required this.decks,
-    required this.editEnhancements,
     required this.editFields,
     this.creatorContext,
     super.key,
@@ -23,9 +22,6 @@ class CreatorPage extends BasePage {
 
   /// List of decks that are fetched prior to navigating to this page.
   final List<String> decks;
-
-  /// Whether or not the creator page allows editing of set enhancements.
-  final bool editEnhancements;
 
   /// Whether or not the creator page allows editing of set fields.
   final bool editFields;
@@ -39,7 +35,7 @@ class CreatorPage extends BasePage {
 }
 
 class _CreatorPageState extends BasePageState<CreatorPage> {
-  bool get isCardEditing => !widget.editEnhancements && !widget.editFields;
+  bool get isCardEditing => !widget.editFields;
 
   /// Get the export details pertaining to the fields.
   CreatorFieldValues get exportDetails => creatorModel.getExportDetails(ref);
@@ -116,8 +112,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
 
           if (field.currentImageSuggestions == null ||
               field.currentImageSuggestions!.isEmpty) {
-            Enhancement? enhancement = appModel.lastSelectedMapping
-                .getAutoFieldEnhancement(appModel: appModel, field: field);
+            Enhancement? enhancement = appModel.enhancements[field]!.auto;
 
             if (enhancement != null && mounted) {
               unawaited(enhancement.enhanceCreatorParams(
@@ -133,8 +128,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
         }
       }
 
-      Enhancement? enhancement = appModel.lastSelectedMapping
-          .getAutoFieldEnhancement(appModel: appModel, field: field);
+      Enhancement? enhancement = appModel.enhancements[field]!.auto;
 
       if (enhancement != null && mounted) {
         unawaited(enhancement.enhanceCreatorParams(
@@ -199,8 +193,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
               child: SizedBox(width: 8),
             ),
             TextSpan(
-              text:
-                  widget.editEnhancements ? t.info_enhancements : t.info_fields,
+              text: t.info_fields,
               style: TextStyle(
                 fontSize: textTheme.bodySmall?.fontSize,
               ),
@@ -279,12 +272,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
   }
 
   Widget buildExportButton() {
-    late bool isExportable;
-    if (widget.editEnhancements) {
-      isExportable = false;
-    } else {
-      isExportable = exportDetails.isExportable;
-    }
+    bool isExportable = exportDetails.isExportable;
 
     return Padding(
       padding: const EdgeInsets.all(Spacing.normal),
@@ -359,7 +347,6 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
             !ImageField.instance.showWidget &&
             !ImageField.instance.isSearching) ||
         MediaQuery.of(context).orientation == Orientation.portrait ||
-        widget.editEnhancements ||
         widget.editFields ||
         !appModel.activeFields.contains(ImageField.instance);
 
@@ -428,7 +415,6 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
             child: Column(
               children: [
                 Expanded(child: buildFields(isPortrait: false)),
-                if (widget.editEnhancements) buildEditFieldsButton(),
                 if (isCardEditing) buildExportButton(),
               ],
             ),
@@ -444,7 +430,6 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
       child: Column(
         children: [
           Expanded(child: buildFields(isPortrait: true)),
-          if (widget.editEnhancements) buildEditFieldsButton(),
           if (isCardEditing) buildExportButton(),
         ],
       ),
@@ -509,7 +494,6 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
       alignment: Alignment.bottomCenter,
       children: [
         JidoujishoDropdown<String>(
-          enabled: !widget.editEnhancements,
           options: widget.decks,
           initialOption: appModel.preferences.get(Preferences.lastSelectedDeck),
           generateLabel: (deckName) => deckName,
@@ -632,9 +616,7 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
 
   Widget buildTitle() {
     late String label;
-    if (widget.editEnhancements) {
-      label = t.creator_exporting_as_enhancements_editing;
-    } else if (widget.editFields) {
+    if (widget.editFields) {
       label = t.creator_exporting_as_fields_editing;
     } else {
       label = t.creator_exporting_as;
@@ -708,169 +690,26 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
     );
   }
 
-  Widget buildAutoEnhancementEditButton({
-    required AnkiMapping mapping,
-    required Field field,
-  }) {
-    Enhancement? enhancement =
-        mapping.getAutoFieldEnhancement(appModel: appModel, field: field);
-
-    if (enhancement == null) {
-      return JidoujishoIconButton(
-        isWideTapArea: true,
-        size: textTheme.titleLarge?.fontSize,
-        tooltip: t.assign_auto_enhancement,
-        icon: Icons.add_circle,
-        onTap: () async {
-          await showDialog(
-            context: context,
-            builder: (context) => EnhancementsPickerDialogPage(
-              mapping: mapping,
-              slotNumber: AnkiMapping.autoModeSlotNumber,
-              field: field,
-            ),
-          );
-          setState(() {});
-        },
-      );
-    } else {
-      return JidoujishoIconButton(
-        isWideTapArea: true,
-        size: textTheme.titleLarge?.fontSize,
-        tooltip: t.remove_enhancement,
-        enabledColor: theme.colorScheme.primary,
-        icon: enhancement.icon,
-        onTap: () async {
-          await appModel.removeAutoFieldEnhancement(mapping: mapping, field: field);
-          if (!mounted) {
-            return;
-          }
-          setState(() {});
-        },
-      );
-    }
-  }
-
-  List<Widget> buildManualEnhancementEditButtons(
-      {required AnkiMapping mapping, required Field field}) {
-    List<Widget> buttons = [];
-
-    for (int i = 0; i < appModel.maximumFieldEnhancements; i++) {
-      Widget button = buildManualEnhancementEditButton(
-        mapping: mapping,
-        field: field,
-        slotNumber: i,
-      );
-
-      buttons.add(button);
-    }
-
-    return buttons.reversed.toList();
-  }
-
-  List<Widget> buildManualEnhancementButtons(
-      {required AnkiMapping mapping, required Field field}) {
-    List<Widget> buttons = [];
-
-    for (int i = 0; i < appModel.maximumFieldEnhancements; i++) {
-      Widget button = buildManualEnhancementButton(
-        mapping: mapping,
-        field: field,
-        slotNumber: i,
-      );
-
-      buttons.add(button);
-    }
-
-    return buttons.reversed.toList();
-  }
-
-  Widget buildManualEnhancementButton({
-    required AnkiMapping mapping,
-    required Field field,
-    required int slotNumber,
-  }) {
-    String? enhancementName =
-        (mapping.enhancements![field.uniqueKey] ?? {})[slotNumber];
-    Enhancement? enhancement;
-
-    if (enhancementName != null) {
-      enhancement = appModel.enhancements[field]![enhancementName];
-    }
-
-    if (enhancement == null) {
-      return const SizedBox.shrink();
-    } else {
-      return JidoujishoIconButton(
-        isWideTapArea: true,
-        busy: true,
-        size: textTheme.titleLarge?.fontSize,
-        tooltip: enhancement.label,
-        icon: enhancement.icon,
-        onTap: () async {
-          await enhancement!.enhanceCreatorParams(
-            context: context,
-            ref: ref,
-            appModel: appModel,
-            creatorModel: creatorModel,
-            cause: EnhancementTriggerCause.manual,
-          );
-        },
-      );
-    }
-  }
-
-  Widget buildManualEnhancementEditButton({
-    required AnkiMapping mapping,
-    required Field field,
-    required int slotNumber,
-  }) {
-    String? enhancementName =
-        (mapping.enhancements![field.uniqueKey] ?? {})[slotNumber];
-    Enhancement? enhancement;
-
-    if (enhancementName != null) {
-      enhancement = appModel.enhancements[field]![enhancementName];
-    }
-
-    if (enhancement == null) {
-      return JidoujishoIconButton(
-        isWideTapArea: true,
-        size: textTheme.titleLarge?.fontSize,
-        tooltip: t.assign_manual_enhancement,
-        icon: Icons.add_circle,
-        onTap: () async {
-          await showDialog(
-            context: context,
-            builder: (context) => EnhancementsPickerDialogPage(
-              mapping: mapping,
-              slotNumber: slotNumber,
-              field: field,
-            ),
-          );
-          setState(() {});
-        },
-      );
-    } else {
-      return JidoujishoIconButton(
-        isWideTapArea: true,
-        size: textTheme.titleLarge?.fontSize,
-        tooltip: t.remove_enhancement,
-        enabledColor: theme.colorScheme.primary,
-        icon: enhancement.icon,
-        onTap: () async {
-          await appModel.removeFieldEnhancement(
-            mapping: mapping,
-            field: field,
-            slotNumber: slotNumber,
-          );
-          if (!mounted) {
-            return;
-          }
-          setState(() {});
-        },
-      );
-    }
+  List<Widget> buildManualEnhancementButtons({required Field field}) {
+    return [
+      for (Enhancement enhancement in appModel.enhancements[field]!.manual)
+        JidoujishoIconButton(
+          isWideTapArea: true,
+          busy: true,
+          size: textTheme.titleLarge?.fontSize,
+          tooltip: enhancement.label,
+          icon: enhancement.icon,
+          onTap: () async {
+            await enhancement.enhanceCreatorParams(
+              context: context,
+              ref: ref,
+              appModel: appModel,
+              creatorModel: creatorModel,
+              cause: EnhancementTriggerCause.manual,
+            );
+          },
+        ),
+    ].reversed.toList();
   }
 
   Future<void> onSentenceSearch(JidoujishoTextSelection selection) async {
@@ -917,29 +756,11 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
         enableInteractiveSelection: false,
         readOnly: true,
         decoration: InputDecoration(
-          prefixIcon: widget.editEnhancements
-              ? buildAutoEnhancementEditButton(
-                  mapping: mapping,
-                  field: field,
-                )
-              : buildRemoveFieldButton(
-                  mapping: mapping,
-                  field: field,
-                  isCollapsed: isCollapsed,
-                ),
-          suffixIcon: widget.editEnhancements
-              ? Padding(
-                  padding: const EdgeInsets.only(right: Spacing.small),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    mainAxisSize: MainAxisSize.min,
-                    children: buildManualEnhancementEditButtons(
-                      mapping: mapping,
-                      field: field,
-                    ),
-                  ),
-                )
-              : null,
+          prefixIcon: buildRemoveFieldButton(
+            mapping: mapping,
+            field: field,
+            isCollapsed: isCollapsed,
+          ),
           labelText: field.label,
           hintText: field.description,
         ),
@@ -953,19 +774,14 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
         controller: creatorModel.getFieldController(field),
         decoration: InputDecoration(
           prefixIcon: buildPrefixIcon(field),
-          suffixIcon: (mapping.enhancements![field.uniqueKey] ?? {}).isNotEmpty
-              ? Padding(
-                  padding: const EdgeInsets.only(right: Spacing.small),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    mainAxisSize: MainAxisSize.min,
-                    children: buildManualEnhancementButtons(
-                      mapping: mapping,
-                      field: field,
-                    ),
-                  ),
-                )
-              : null,
+          suffixIcon: Padding(
+            padding: const EdgeInsets.only(right: Spacing.small),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisSize: MainAxisSize.min,
+              children: buildManualEnhancementButtons(field: field),
+            ),
+          ),
           labelText: field.label,
         ),
         selectionControls: field is SentenceField
@@ -1027,7 +843,6 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
         const SizedBox(width: Spacing.small),
         buildSearchClearButton(),
         const SizedBox(width: Spacing.small),
-        buildManageEnhancementsButton(),
         buildSwitchProfilesButton(),
         const SizedBox(width: Spacing.extraSmall),
       ];
@@ -1047,17 +862,6 @@ class _CreatorPageState extends BasePageState<CreatorPage> {
       color: Theme.of(context).popupMenuTheme.color,
       onSelected: (value) => value(),
       itemBuilder: (context) => getProfileItems(),
-    );
-  }
-
-  Widget buildManageEnhancementsButton() {
-    return JidoujishoIconButton(
-      tooltip: t.enhancements,
-      icon: Icons.auto_fix_high,
-      onTap: () async {
-        await appModel.openCreatorEnhancementsEditor();
-        setState(() {});
-      },
     );
   }
 

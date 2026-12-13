@@ -13,17 +13,12 @@ class JapanesePod101AudioEnhancement extends AudioEnhancement {
   /// Initialise this enhancement with the hardset parameters.
   JapanesePod101AudioEnhancement()
       : super(
-          uniqueKey: key,
           label: 'JapanesePod101 Audio',
           description:
               'Search for matching word pronunciations from JapanesePod101.',
           icon: Icons.spatial_audio_off_outlined,
           field: AudioField.instance,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'jpd101_audio';
 
   final KanaKit _kanaKit = const KanaKit();
 

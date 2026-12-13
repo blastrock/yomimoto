@@ -90,7 +90,6 @@ class _ProfilesDialogPageState extends BasePageState<ProfilesDialogPage>
               AnkiMapping.defaultCreatorCollapsedFieldKeys,
           tags: [],
           order: 0,
-          enhancements: AnkiMapping.defaultEnhancements,
           exportMediaTags: true,
           useBrTags: true,
           prependDictionaryNames: true,

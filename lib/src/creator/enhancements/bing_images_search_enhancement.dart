@@ -19,17 +19,12 @@ class BingImagesSearchEnhancement extends ImageEnhancement {
   /// Initialise this enhancement with the hardset parameters.
   BingImagesSearchEnhancement()
       : super(
-          uniqueKey: key,
           label: 'Bing Images Search',
           description:
               'Search Bing for images with the current image query or the word.',
           icon: Icons.image_search,
           field: ImageField.instance,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'bing_images_search';
 
   /// Used to store results that have already been found at runtime.
   final Map<String, List<NetworkToFileImage>> _bingCache = {};

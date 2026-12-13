@@ -13,16 +13,11 @@ class TatoebaExampleSentencesEnhancement extends Enhancement {
   /// Initialise this enhancement with the hardset parameters.
   TatoebaExampleSentencesEnhancement()
       : super(
-          uniqueKey: key,
           label: 'Tatoeba Example Sentences',
           description: 'Pick example phrases and sentences from Tatoeba.',
           icon: Icons.article_outlined,
           field: TermField.instance,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'tatoeba_example_sentences';
 
   /// Used to store results that have already been found at runtime.
   final Map<String, List<String>> _tatoebaCache = {};

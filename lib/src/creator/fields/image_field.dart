@@ -158,8 +158,10 @@ class ImageField extends ImageExportField {
                 if (index != indexNotifier.value) {
                   return;
                 }
-                final cropEnhancement = appModel.enhancements[
-                    ImageField.instance]![CropImageEnhancement.key]!;
+                final cropEnhancement = appModel
+                    .enhancements[ImageField.instance]!.manual
+                    .whereType<CropImageEnhancement>()
+                    .single;
 
                 cropEnhancement.enhanceCreatorParams(
                   context: context,

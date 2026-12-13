@@ -14,7 +14,7 @@ const String databaseFileName = 'yomimoto.sqlite';
 /// The app's SQLite database: dictionaries, libraries, stashes, profiles and
 /// histories. Every version comes with a migration and a schema snapshot.
 /// Version 2 dropped the mokuro catalogs and the volumes of the legacy mokuro
-/// reader; version 3 dropped the text segmentation enhancement.
+/// reader; version 4 dropped the profiles' own creator enhancements.
 @DriftDatabase(
   tables: [
     Dictionaries,
@@ -49,7 +49,7 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase.fromRaw(openRawDatabase(path));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// Creates the schema, then the standard profile with id
   /// [AnkiMapping.standardProfileId]. That profile cannot be deleted, so the
@@ -59,9 +59,9 @@ class AppDatabase extends _$AppDatabase {
   /// its volumes (legacy HTML URLs the new reader cannot open) with their
   /// stashes, and two dropped settings.
   ///
-  /// Version 3 takes the removed text segmentation enhancement out of every
-  /// profile's slots. The creator expects every assigned enhancement to be
-  /// registered, so a profile still naming it would break the creator.
+  /// Version 3 took the removed text segmentation enhancement out of every
+  /// profile's enhancements; it has no step of its own any more, since
+  /// version 4 drops those enhancements, which the creator now fixes.
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
@@ -84,17 +84,9 @@ class AppDatabase extends _$AppDatabase {
                 "('reader_mokuro/use_dark_theme', "
                 "'reader_mokuro/extend_page_beyond_navbar')");
           }
-          if (from < 3) {
-            // Rebuilds each profile's field-to-slot map without the
-            // enhancement; the other slots keep their numbers.
-            await customStatement('''
-              UPDATE anki_mapping SET enhancements = (
-                SELECT json_group_object(field.key, json((
-                  SELECT json_group_object(slot.key, slot.value)
-                  FROM json_each(field.value) AS slot
-                  WHERE slot.value != 'text_segmentation')))
-                FROM json_each(anki_mapping.enhancements) AS field)
-            ''');
+          if (from < 4) {
+            await customStatement(
+                'ALTER TABLE anki_mapping DROP COLUMN enhancements');
           }
         },
       );

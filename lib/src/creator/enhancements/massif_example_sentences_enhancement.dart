@@ -47,16 +47,11 @@ class MassifExampleSentencesEnhancement extends Enhancement {
   /// Initialise this enhancement with the hardset parameters.
   MassifExampleSentencesEnhancement()
       : super(
-          uniqueKey: key,
           label: 'Massif Example Sentences',
           description: 'Get curated example sentences via Massif.',
           icon: Icons.article,
           field: TermField.instance,
         );
-
-  /// Used to identify this enhancement and to allow a constant value for the
-  /// default mappings value of [AnkiMapping].
-  static const String key = 'massif_example_sentences';
 
   /// Used to store results that have already been found at runtime.
   final Map<String, List<MassifResult>> _massifCache = {};

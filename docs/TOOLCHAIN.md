@@ -7,7 +7,7 @@
 | Gradle | 9.5.0 |
 | AGP | 9.3.1 |
 | Kotlin Gradle Plugin | 2.4.20 |
-| compileSdk / targetSdk / minSdk | 36 / 32 / 24 |
+| compileSdk / targetSdk / minSdk | 37 / 32 / 24 |
 | NDK | Flutter's `flutter.ndkVersion` (28.2.13676358) |
 
 Release APKs land in `build/app/outputs/apk/release/` as

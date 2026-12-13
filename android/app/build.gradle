@@ -17,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "app.arianneorpilla.yuuna"
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -43,10 +43,9 @@ android {
         applicationId = "org.kaqui.yomimoto"
         minSdk = 24
         // Deliberately left at 32. Raising it pulls in granular media
-        // permissions, the audio_service foreground-service manifest work,
-        // predictive back, edge-to-edge and the 16 KB page-size audit -- all
-        // runtime behaviour changes that do not belong in a toolchain
-        // migration.
+        // permissions, predictive back, edge-to-edge and the 16 KB page-size
+        // audit -- all runtime behaviour changes that do not belong in a
+        // toolchain migration.
         targetSdk = 32
         versionCode = flutter.versionCode
         versionName = flutter.versionName

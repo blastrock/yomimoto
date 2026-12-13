@@ -56,7 +56,7 @@ gradle.beforeProject { project ->
                 if (namespace == null) {
                     namespace = project.group
                 }
-                compileSdk = 36
+                compileSdk = 37
                 defaultConfig {
                     // Some plugins still declare a minSdk as low as 16, and the
                     // current NDK refuses anything below 21 for a plugin that

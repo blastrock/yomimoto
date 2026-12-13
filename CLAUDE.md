@@ -100,7 +100,9 @@ line to its barrel.
 
 Material is imported the same way: `package:yuuna/material.dart`, never
 `package:flutter/material.dart`, which Flutter 3.50 deprecates (see
-`DEBT.md`).
+`DEBT.md`). `dart fix --apply` rewrites a direct `flutter/material.dart`
+import to `material_ui`, which the app does not use: import the barrel
+instead.
 
 ### Everything is a registered singleton
 
@@ -191,18 +193,11 @@ Everything persisted lives in SQLite; there is no other store.
   setting needs no schema change; after 1.0, renaming a key or changing a
   value's type or meaning is a data migration in a `schemaVersion` bump.
 
-  The schema is at version 4. Versions 2 to 4 are pre-1.0 bumps made because
-  installs already held data: version 2's migration drops the legacy mokuro
-  reader's catalogs, volumes (with their stashes) and two settings; version
-  3 has no step of its own any more (it rewrote the profiles' enhancements,
-  which version 4 drops); version 4's drops the profiles' creator
-  enhancements and fields and empties export slots naming a removed field.
-  `test/database/schema_test.dart` tests each from the previous snapshot.
-  Until
-  1.0 ships, a schema edit changes the latest version in place and re-dumps
-  it (`drift_schemas/`), unless installed data must be kept; after 1.0, every
-  change bumps `schemaVersion`, adds a migration, dumps a new snapshot and
-  adds a migration test (`drift_dev make-migrations`).
+  Until 1.0 ships, a schema edit changes the latest version in place and
+  re-dumps it (`drift_schemas/`), unless installed data must be kept; then,
+  as after 1.0, it bumps `schemaVersion`, adds a migration, dumps a new
+  snapshot and adds a migration test (`drift_dev make-migrations`, tested
+  in `test/database/schema_test.dart`).
 
 Dictionary import, deletion and search run in **isolates** via `compute` /
 `cancelable_compute`. Isolate entry points must therefore be **top-level

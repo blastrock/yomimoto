@@ -164,9 +164,6 @@ class AppModel with ChangeNotifier {
   /// joiners, variation selectors and tags of their sequences. Digits, `#`
   /// and `*` have the Emoji property but are only emoji in a keycap.
   static final RegExp _emoji = RegExp(
-    // The lint's validator lacks the emoji properties (`\p{Emoji}` and
-    // the like), which the runtime supports.
-    // ignore: valid_regexps
     r'[#*0-9]\uFE0F?\u20E3'
     r'|(?:(?![#*0-9])[\p{Emoji}\u200D\uFE0F\u{E0020}-\u{E007F}])+',
     unicode: true,

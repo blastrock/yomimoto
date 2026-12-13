@@ -26,8 +26,10 @@ are also later, separate efforts.
    They cannot be split: Flutter 3.50's `DependencyVersionChecker` errors on
    AGP below 9.1.1 and on KGP below 2.4.10 while `android.builtInKotlin` is
    off, and warns on Gradle below 9.5.0. The versions are the ones 3.50's
-   `flutter create` emits. The same step bumps the Flutter pin in CI and in
-   `.fvmrc` (stale at 3.44.8), and `pubspec.yaml`'s `environment`.
+   `flutter create` emits. The same step bumps the Flutter pin in CI and
+   `pubspec.yaml`'s `environment`, and deletes `.fvmrc` (stale at 3.44.8,
+   unused; `docs/TOOLCHAIN.md` and CI record the version) with its
+   `.gitignore` entry.
 3. **compileSdk 37**, in `android/app/build.gradle` and the
    `settings.gradle` shim. No dependency needs it since `permission_handler`
    was removed with the audio recorder; it is taken because it is the

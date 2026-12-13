@@ -8,7 +8,7 @@
 | AGP | 9.1.0 |
 | Kotlin Gradle Plugin | 2.4.0 |
 | compileSdk / targetSdk / minSdk | 36 / 32 / 24 |
-| NDK | 29.0.14206865 |
+| NDK | Flutter's `flutter.ndkVersion` (28.2.13676358) |
 
 Release APKs land in `build/app/outputs/apk/release/` as
 `yomimoto_<version>-<abi>.apk`, with version codes
@@ -95,5 +95,4 @@ at the constraint itself:
 |---|---|---|---|
 | `targetSdk` | 32 | Raising it changes runtime behaviour, not just the build | granular media permissions, predictive back, edge-to-edge, 16 KB page-size audit |
 | Material 3 | off (`useMaterial3: false`) | M3 has been the default since 3.16 and restyles AppBar tint, ListTile density, Dialog shape, Switch geometry | A deliberate restyling pass. The flag is itself deprecated, so this is a stay of execution, not a decision |
-| `permission_handler` | 12.x | 13 pulls an Android implementation compiling against SDK 37 | compileSdk 37, or waiting for the platform to land |
 | Text selection | deprecated `TextSelectionControls.buildToolbar` | `contextMenuBuilder` means rewriting the selection -> dictionary-lookup flow, the app's core interaction | Its own change, with device testing |

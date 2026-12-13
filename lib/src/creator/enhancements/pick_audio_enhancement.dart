@@ -38,7 +38,7 @@ class PickAudioEnhancement extends AudioEnhancement {
     File file = File(pickedFile.path!);
 
     Directory appDirDoc = await getApplicationSupportDirectory();
-    String pickAudioPath = '${appDirDoc.path}/audioRecorder';
+    String pickAudioPath = '${appDirDoc.path}/pickAudio';
     Directory pickAudioDir = Directory(pickAudioPath);
     if (pickAudioDir.existsSync()) {
       pickAudioDir.deleteSync(recursive: true);

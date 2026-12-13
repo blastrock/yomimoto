@@ -46,12 +46,6 @@ dependencies:
   package_info_plus: ^10.2.1
   path: ^1.8.2
   path_provider: ^2.0.13
-  # Held at 12.x: permission_handler 13 pulls permission_handler_android 14,
-  # which compiles against SDK 37. compileSdk here is 36 and targetSdk is
-  # deliberately 32, so buying into a preview platform for one plugin is not
-  # worth it.
-  permission_handler: ^12.0.3
-  record_mp3_plus: ^1.5.0
   reorderables: ^0.6.0
   ruby_text:
     # Vendored jidoujisho fork: per-character styles and tap targets inside

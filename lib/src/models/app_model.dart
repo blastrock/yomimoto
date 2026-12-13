@@ -428,7 +428,6 @@ class AppModel with ChangeNotifier {
         japanesePod101,
         ForvoAudioEnhancement(),
         PickAudioEnhancement(field: AudioField.instance),
-        AudioRecorderEnhancement(field: AudioField.instance),
       ]),
       TagsField.instance: FieldEnhancements(manual: [
         ClearFieldEnhancement(field: TagsField.instance),

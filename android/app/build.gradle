@@ -18,10 +18,7 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "app.arianneorpilla.yuuna"
     compileSdk = 36
-    // Higher than flutter.ndkVersion (28.2.x): record_mp3_plus asks for 29.0,
-    // and the NDK is backward compatible, so the whole plugin set builds
-    // against the highest anyone requests.
-    ndkVersion = "29.0.14206865"
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

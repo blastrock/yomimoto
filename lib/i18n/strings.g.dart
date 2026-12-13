@@ -4,7 +4,7 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 1
-/// Strings: 244
+/// Strings: 241
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -179,8 +179,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get dialog_save => 'SAVE';
 	String get dialog_crop => 'CROP';
 	String get dialog_append => 'APPEND';
-	String get dialog_record => 'RECORD';
-	String get dialog_stop => 'STOP';
 	String get reset => 'Reset';
 	String get dialog_launch_ankidroid => 'LAUNCH ANKIDROID';
 	String get mappings_delete_confirmation => 'This profile will be deleted. Are you sure you want to do this?';
@@ -379,7 +377,6 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	String get use_br_tags => 'Use line break tag instead of newline on export';
 	String get prepend_dictionary_names => 'Prepend dictionary name in meaning';
 	String get highlight_on_tap => 'Highlight text on tap';
-	String get no_audio_file => 'No audio file to save.';
 	String get name => 'Name';
 	String get url => 'URL';
 	String field_locked({required Object field}) => '${field} locked and will not clear on export while Creator is active.';
@@ -431,8 +428,6 @@ extension on Translations {
 			case 'dialog_save': return 'SAVE';
 			case 'dialog_crop': return 'CROP';
 			case 'dialog_append': return 'APPEND';
-			case 'dialog_record': return 'RECORD';
-			case 'dialog_stop': return 'STOP';
 			case 'reset': return 'Reset';
 			case 'dialog_launch_ankidroid': return 'LAUNCH ANKIDROID';
 			case 'mappings_delete_confirmation': return 'This profile will be deleted. Are you sure you want to do this?';
@@ -631,7 +626,6 @@ extension on Translations {
 			case 'use_br_tags': return 'Use line break tag instead of newline on export';
 			case 'prepend_dictionary_names': return 'Prepend dictionary name in meaning';
 			case 'highlight_on_tap': return 'Highlight text on tap';
-			case 'no_audio_file': return 'No audio file to save.';
 			case 'name': return 'Name';
 			case 'url': return 'URL';
 			case 'field_locked': return ({required Object field}) => '${field} locked and will not clear on export while Creator is active.';

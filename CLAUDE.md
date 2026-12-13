@@ -104,20 +104,25 @@ The app is built out of extension-point abstract classes. Each concrete
 implementation is a **private-constructor singleton** exposed as
 `static X get instance`, and carries a `uniqueKey` string that is the stable
 identity used for persisted preference keys — the display name can change
-freely, the `uniqueKey` cannot.
+freely, the `uniqueKey` cannot. Enhancements are the exception: plain
+instances, created per field in `populateEnhancements`, with no key, since
+nothing about them is persisted.
 
 | Abstraction | Registered in | Concrete implementations |
 |---|---|---|
 | `HomeTab` | `AppModel.populateTabs` | `ReaderTtuSource` (Novels), `ReaderMokuroSource` (Manga), `DictionaryTab` — these three *are* the bottom nav tabs, in order |
 | `MediaSource` | — | a `HomeTab` backed by a library of media items; both readers are one, the dictionary tab is not |
 | `DictionaryFormat` | `AppModel.populateDictionaryFormats` | `YomichanFormat`, `MigakuFormat` |
-| `Field` | `globalFields` (top of `app_model.dart`) | `SentenceField`, `TermField`, … 19 creator fields |
-| `Enhancement` | `AppModel.populateEnhancements` | per-field: Forvo audio, Massif/Tatoeba/ImmersionKit sentences, image pickers, … |
+| `Field` | `globalFields` (top of `app_model.dart`) | `SentenceField`, `TermField`, … 16 creator fields, all shown: `creatorShownFields`, then `creatorCollapsedFields` folded |
+| `Enhancement` | `AppModel.populateEnhancements` | a `FieldEnhancements` per field (an optional auto enhancement, then the buttons in order): Forvo audio, Massif/Tatoeba/ImmersionKit sentences, image pickers, … |
 | `QuickAction` | `AppModel.populateQuickActions` | the icon buttons on a dictionary result, in a fixed order: `headingQuickActions` on the term, `entryQuickActions` on each definition |
 
 To add or remove any of these, edit the corresponding `populate*` list in
 `lib/src/models/app_model.dart` — that is the single registry. Registration
 order is meaningful for home tabs (tab order) and for defaults elsewhere.
+The card creator is not configurable: its fields and enhancements are the
+same for every profile, which only chooses the note type, the export
+mapping, tags and the export switches.
 
 Language is **not** an extension point: the app reads Japanese only, and the UI
 is English only. `JapaneseLanguage` (`lib/src/language/`) is a plain singleton;
@@ -182,12 +187,14 @@ Everything persisted lives in SQLite; there is no other store.
   setting needs no schema change; after 1.0, renaming a key or changing a
   value's type or meaning is a data migration in a `schemaVersion` bump.
 
-  The schema is at version 3. Versions 2 and 3 are pre-1.0 bumps made because
+  The schema is at version 4. Versions 2 to 4 are pre-1.0 bumps made because
   installs already held data: version 2's migration drops the legacy mokuro
-  reader's catalogs, volumes (with their stashes) and two settings, version
-  3's removes the deleted text segmentation enhancement from every profile's
-  slots, and `test/database/schema_test.dart` tests each from the previous
-  snapshot. Until
+  reader's catalogs, volumes (with their stashes) and two settings; version
+  3 has no step of its own any more (it rewrote the profiles' enhancements,
+  which version 4 drops); version 4's drops the profiles' creator
+  enhancements and fields and empties export slots naming a removed field.
+  `test/database/schema_test.dart` tests each from the previous snapshot.
+  Until
   1.0 ships, a schema edit changes the latest version in place and re-dumps
   it (`drift_schemas/`), unless installed data must be kept; after 1.0, every
   change bumps `schemaVersion`, adds a migration, dumps a new snapshot and
